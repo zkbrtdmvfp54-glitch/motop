@@ -56,6 +56,7 @@ function setupLight() {
   const hero = $('.hero')
   const beam = $('.projection')
   const bloom = $('.flare')
+  const metal = $('.metal')
   const precise = matchMedia('(pointer:fine)')
   let x = 0, y = 0, dx = 0, dy = 0, frame = 0
   function paint() {
@@ -63,6 +64,7 @@ function setupLight() {
     dy += (y - dy) * .075
     const still = Math.abs(dx - x) + Math.abs(dy - y) < .002
     if (still) { dx = x; dy = y }
+    metal.style.setProperty('--reflection', (dx * 13).toFixed(2) + '%')
     beam.style.transform = 'translate3d(' + dx * 12 + 'px,calc(-50% + ' + dy * 15 + 'px),0) rotate(' + dy * 1.65 + 'deg)'
     bloom.style.transform = 'translate3d(' + dx * 54 + 'px,calc(-50% + ' + dy * 39 + 'px),0)'
     frame = still ? 0 : requestAnimationFrame(paint)
@@ -88,7 +90,7 @@ setupDownloads()
 setupDemos()
 
 // Loading this separately leaves navigation, downloads and video usable if graphics are disabled.
-import('./particles.js?v=4').then(({setupParticles}) => setupParticles()).catch(() => {
+import('./particles.js?v=5').then(({setupParticles}) => setupParticles()).catch(() => {
   $('.hero').classList.remove('has-particles')
   $('.hero').classList.add('particle-fallback')
 })

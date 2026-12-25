@@ -284,7 +284,8 @@ export async function setupParticles() {
       const speed = collecting ? 1.27 + travel * 1.95 : -.56
       gather = clamp(gather + dt * speed)
     }
-    hero.classList.toggle('is-gathered', gather > .93)
+    hero.classList.toggle('illuminated', gather > .22)
+    hero.classList.toggle('is-gathered', gather > .884)
     renderer.draw(seconds, gather, px, py, strength)
     if (!lowMotion() || (collecting && !held)) schedule()
   }
@@ -315,7 +316,7 @@ export async function setupParticles() {
     release(true)
     gather = holdTo = last = strength = 0
     hovering = false
-    hero.classList.remove('is-gathered')
+    hero.classList.remove('is-gathered','illuminated')
     if (!lost && points?.length) renderer.draw(seconds, 0, 0, 0, 0)
   }
   hero.addEventListener('pointerdown', start)

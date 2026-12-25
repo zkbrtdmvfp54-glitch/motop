@@ -78,7 +78,7 @@ noscript a, .inline-link { color: #f4f7ff; border-bottom: 1px solid #8999b4; pad
 /* The light is painted once. The pointer only moves the two composited layers. */
 .hero {
   --center: 42%;
-  --word: min(46vw, 83svh, 818px);
+  --word: min(49vw, 84svh, 844px);
   height: max(660px, 100vh);
   height: max(660px, 100svh);
   position: relative; overflow: hidden; isolation: isolate; background: #020204;
@@ -88,21 +88,38 @@ noscript a, .inline-link { color: #f4f7ff; border-bottom: 1px solid #8999b4; pad
 .flare { position: absolute; top: var(--center); right: -12%; height: min(58vh, 38vw); width: 84%; transform: translate3d(0,-50%,0); background: radial-gradient(ellipse 40% 23% at 78% 50%,rgb(172 221 255 / .23),rgb(87 132 255 / .10) 51%,transparent 100%), radial-gradient(ellipse 63% 43% at 90% 50%,rgb(150 176 255 / .16),transparent); mix-blend-mode: screen }
 .glints { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 8% at 49% var(--center),#96acff0f,transparent 96%),linear-gradient(transparent 75%,#020204 100%) }
 .hero-body { position: absolute; width: 100%; top: var(--center); margin-top: calc(var(--word) * -.15262); display: flex; flex-direction: column; align-items: center; text-align: center }
-.logotype { position: relative; width: var(--word); isolation: isolate; line-height: 1; margin: 0 auto; animation: arrive 1.35s var(--ease) both }
-.logotype img { width: 100%; height: auto; opacity: .72; filter: drop-shadow(0 0 20px #779fff52) drop-shadow(-11px 4px 17px #0f1339ac) }
+.logotype { position:relative; width:var(--word); isolation:isolate; margin:0 auto; line-height:1 }
+.logotype img { width:100%; height:auto; opacity:0; pointer-events:none; -webkit-user-drag:none }
 .metal {
-  position: absolute; inset: 0;
-  -webkit-mask: center / contain no-repeat url("assets/wordmark.png");
-  mask: center / contain no-repeat url("assets/wordmark.png");
+  position:absolute; inset:0; pointer-events:none;
+  -webkit-mask:center / 100% 100% no-repeat url("assets/wordmark.svg");
+  mask:center / 100% 100% no-repeat url("assets/wordmark.svg");
   background:
-    linear-gradient(108deg, transparent 18%, #d0ddff1f 43%, #fff9 60%, #fff1 75%, #fff7 94%),
-    radial-gradient(ellipse 42% 68% at 13% 80%, #080b24cc, transparent),
-    radial-gradient(ellipse 23% 62% at 42% 20%, #e3ecff9c,transparent),
-    linear-gradient(172deg,#f1f4ff 7%,#838ba9 27%,#b6bdec 44%,#d8e0ff 51%,#8b9cd9 64%,#ecf0ff 84%);
+    radial-gradient(ellipse 42% 105% at 101% 27%, #fff 8%, #fafdffed 25%, #d9ecff77 56%, transparent 94%),
+    radial-gradient(ellipse 43% 79% at 42% 96%, #111128da 0%, #14152ba3 46%, transparent 88%),
+    radial-gradient(ellipse 31% 63% at 14% 75%, #151323cb 7%, #29234382 53%, transparent 98%),
+    linear-gradient(0deg, #444e78a1, #59639f50 38%, transparent 69%),
+    linear-gradient(110deg, #20202d 1%, #686882 21%, #a6a9c8 43%, #dde2f6 64%, #f9fbff 91%);
 }
-.metal::after { content:""; position:absolute; inset:0; background:linear-gradient(112deg,transparent 32%,#eef7ff95 49%,transparent 62%); transform:translateX(100%); animation: glimmer 2.1s .24s var(--ease) both }
-@keyframes glimmer { from { transform:translateX(-100%) } to { transform:translateX(100%) } }
-@keyframes arrive { from { opacity: .2; transform: translateY(10px) scale(.974) } to { opacity: 1; transform: none } }
+.metal::after {
+  content:""; position:absolute; inset:-10% -20%;
+  background:radial-gradient(ellipse 30% 46% at 57% 18%, #eff6ff5e, transparent);
+  transform:translate3d(var(--reflection,0%),0,0);
+}
+.illumination {
+  position:absolute; pointer-events:none; inset-inline:0; top:var(--center);
+  height:min(63vw,112svh); min-height:395px; transform:translateY(-50%); opacity:0;
+  background:url('assets/side-light.webp') center/100% 100% no-repeat;
+  mask-image:linear-gradient(transparent 11%,black 28% 77%,transparent 92%);
+}
+.glints,.flare,.projection,.illumination { transition:opacity .8s var(--ease) }
+.illuminated .projection { opacity:.23 }
+.illuminated .glints { opacity:.34 }
+.illuminated .flare { opacity:.36 }
+.illuminated .illumination { opacity:.945 }
+@media (max-width:760px) {
+  .illumination { right:-11%; left:-12%; height:88vw; min-height:320px }
+}
 .hero-body > p { color: #e1e4ee; font-size: clamp(17px,1.36vw,23px); letter-spacing: .16em; font-weight: 400; margin-top: clamp(16px,3.85svh,44px); padding-left: .16em; text-shadow: 0 1px 13px #060712 }
 .hero-ctas { display: flex; gap: 14px; align-items: center; margin-top: clamp(23px,3.4svh,38px) }
 .hero-ctas .pill { min-width: 141px }
@@ -117,14 +134,11 @@ noscript a, .inline-link { color: #f4f7ff; border-bottom: 1px solid #8999b4; pad
 /* The wordmark doubles as an interactive control. The original stays in the accessibility tree. */
 .particle-field { position:absolute; display:block; pointer-events:none; width:100%; height:max(338px,calc(var(--word) * .91)); inset:var(--center) 0 auto; transform:translateY(-50%); mix-blend-mode:screen }
 .hero.has-particles { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
-.logotype img { -webkit-user-drag:none }
 /* Keep the word invisible while its texture and the particle renderer load. */
 @media (scripting:enabled) {
   .hero:not(.particle-fallback,.has-particles) .logotype { opacity:0; animation:none }
 }
-.has-particles .logotype { animation:none }
-.has-particles .logotype img, .has-particles .metal { opacity:0; pointer-events:none; filter:none }
-.has-particles .metal::after { display:none }
+.has-particles .metal { opacity:0 }
 .particle-handle { position:absolute; inset:-14% -5%; width:110%; height:128%; border-radius:24px; cursor:grab; touch-action:pan-y pinch-zoom }
 .gathering, .gathering .particle-handle { cursor:grabbing }
 .particle-hint { position:absolute; display:flex; align-items:center; gap:8px; left:50%; bottom:calc(100% + clamp(28px,5.2vh,76px)); pointer-events:none; color:#e8eeff; text-shadow:0 1px 6px #020211; font-size:12px; font-weight:400; white-space:nowrap; letter-spacing:.08em; opacity:0; transform:translate(-50%,6px); transition:opacity .36s, transform .5s var(--ease) }
@@ -132,11 +146,10 @@ noscript a, .inline-link { color: #f4f7ff; border-bottom: 1px solid #8999b4; pad
 .has-particles:not(.has-tried,.gathering) .particle-hint { opacity:.72; transform:translate(-50%,0); transition-delay:.44s }
 .particle-handle:focus-visible ~ .particle-hint, .has-particles:not(.has-tried,.gathering) .particle-handle:hover ~ .particle-hint { opacity:1; transform:translate(-50%,0) }
 .gathering .particle-hint { opacity:0 !important; transition-delay:0s }
-.has-particles .metal { transition:opacity .32s var(--ease) }
-.has-particles .particle-field { transition:opacity .35s var(--ease) }
-.has-particles.is-gathered .metal { opacity:.945; transition-duration:.49s }
-.has-particles.is-gathered .particle-field { opacity:.53 }
-.has-particles.is-gathered .logotype img { opacity:.15; filter:drop-shadow(0 0 18px #6c83ef8c) }
+.has-particles .metal { transition:opacity .25s var(--ease) }
+.has-particles .particle-field { transition:opacity .28s var(--ease) }
+.has-particles.is-gathered .metal { opacity:1; transition-duration:.38s }
+.has-particles.is-gathered .particle-field { opacity:0; transition-duration:.30s }
 .hero.has-particles .particle-handle { transform:none }
 @media (max-width:600px) {
   .hero.has-particles .projection { inset-inline:-21% -17%; height:min(64%,112vw) }
