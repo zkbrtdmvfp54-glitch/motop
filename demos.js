@@ -10,11 +10,11 @@ const clips = {
     ]
   },
   'design-canvas': {
-    title: 'Design Canvas', duration: 24.04, version: '2.0.0',
+    title: 'Design Canvas', duration: 24.52, version: '2.0.0',
     chapters: [
       [0, '挑选参考图', '从本地灵感库选出四张产品图。'],
-      [4.28, '多图对比', '在同一视图中对比材质与造型。'],
-      [10.96, '整理灵感画布', '把图片放上画布，拖动排列设计方案。']
+      [4.5, '多图对比', '在同一视图中对比材质与造型。'],
+      [11.32, '整理灵感画布', '把图片放上画布，拖动排列设计方案。']
     ]
   }
 }
@@ -147,11 +147,12 @@ export function setupDemos() {
     switchTo(id)
     error.hidden = true
     controls.hidden = false
-    video.poster = 'assets/' + id + '.jpg'
-    video.src = 'assets/' + id + '.mp4'
+    const revision = id === 'design-canvas' ? '?v=2' : ''
+    video.poster = 'assets/' + id + '.jpg' + revision
+    video.src = 'assets/' + id + '.mp4' + revision
     video.load()
     chapters()
-    for (const target of [screen, $('.chapter-panel')]) slideIn(target, next === 'cmf-flow' ? -1 : 1)
+    slideIn($('.chapter-panel'), next === 'cmf-flow' ? -1 : 1)
     if (playing) play()
   }
 
