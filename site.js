@@ -88,6 +88,7 @@ setupDownloads()
 setupDemos()
 
 // Loading this separately leaves navigation, downloads and video usable if graphics are disabled.
-import('./particles.js').then(({setupParticles}) => setupParticles()).catch(() => {
+import('./particles.js?v=4').then(({setupParticles}) => setupParticles()).catch(() => {
   $('.hero').classList.remove('has-particles')
+  $('.hero').classList.add('particle-fallback')
 })

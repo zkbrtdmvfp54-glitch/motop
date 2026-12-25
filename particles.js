@@ -26,9 +26,11 @@ function sampleLogo(img, columns) {
       const y = (j + .08 + .84 * random()) / columns
       const index = Math.floor(y * reference.width) * reference.width + Math.floor(x * reference.width)
       if (!(data[index * 4 + 3] > 117)) continue
-      const depth = random()
-      const orbit = .0014 + .004 * depth + .03 * depth ** 3 + .196 * depth ** 8
-      dots.push(x - .5, y - aspect / 2, orbit, random() * TAU, random(), random(), depth, random())
+      // Birth positions are independent of the glyphs, even for points along the edges.
+      // Each grain keeps its own path through the light when it returns from the logo.
+      const east = (random() + random() - 1) * 1.12
+      const north = (random() + random() + random() - 1.5) * .32
+      dots.push(x - .5, y - aspect / 2, east, north, random(), random(), random(), random())
     }
   }
   return new Float32Array(dots)
@@ -47,39 +49,46 @@ uniform float uHover;
 varying vec4 vColor;
 void main() {
   vec2 home = aPoint.xy;
-  float radius = aPoint.z;
-  float phase = aPoint.w;
+  float x = aPoint.z;
   float depth = aSeed.z;
-  float t = uTime * (.29 + aSeed.x * .48);
-  float angle = t * (aSeed.w > .5 ? 1. : -1.) + phase;
-  float delay = .16 * aSeed.y + .053 * abs(home.x);
-  float gathered = smoothstep(delay, .805 + delay, uGather);
+  float phase = aSeed.w * 6.283185;
+  float t = uTime * (.26 + aSeed.x * .37);
+  float angle = t * (aSeed.y > .5 ? 1. : -1.) + phase;
+  float delay = .16 * aSeed.y + .052 * abs(x);
+  float gathered = smoothstep(delay, .78 + delay, uGather);
   float free = 1. - gathered;
-  vec2 orbit = vec2(cos(angle), sin(angle));
-  vec2 drift = vec2(sin(t * 1.47 + phase * 2.36), cos(t * 1.28 + phase * 4.7));
-  vec2 wave = vec2(sin(t + home.x * 12.), cos(t * .74 + home.x * 16. + phase * .22));
-  vec2 offset = radius * (orbit * vec2(1.28, .78) + drift * .45) + wave * .005;
   float arc = 4. * free * gathered;
-  vec2 pos = home + offset * free;
+
+  // Slow, overlapping currents carry the particles across the beam.
+  float spread = .12 + .98 * smoothstep(.08, .84, depth);
+  float lane = step(.62, aSeed.x);
+  float wave = sin(6.9*x - uTime*.48 + 1.4 + lane*1.8) * .043
+             + sin(11.*x + uTime*.29 + lane*2.7) * .018;
+  vec2 drift = vec2(cos(angle) + .56*sin(t*1.39 + phase*2.67),
+                    sin(angle) + .45*cos(t*1.67 + phase*3.95));
+  vec2 cloud = vec2(x / uScale.x, aPoint.w * spread + wave * (1. - .62*depth) - .016);
+  cloud += drift * vec2(.045, .028) * (.22 + spread);
+  vec2 pos = mix(cloud, home, gathered);
   vec2 delta = uPointer - pos;
   float local = exp(-dot(delta,delta) * 36.);
-  // Curl past the pointer while gathering. Every particle finishes at its own sampled point.
-  pos += vec2(-offset.y,offset.x) * arc * .74;
+  vec2 path = cloud - home;
+  pos += vec2(-path.y, path.x) * arc * (.24 + .14 * sin(phase));
   pos += delta * arc * (.36 * depth + .09) * exp(-dot(delta,delta)*2.8);
-  pos -= delta * local * uHover * free * (.064 + .44 * depth);
+  pos -= delta * local * uHover * free * (.13 + .44 * depth);
   pos += uPointer * arc * .023;
-  float pulse = .73 + .27 * sin(phase + uTime * (1.22 + aSeed.w * 1.94));
-  float blaze = pow(aSeed.y, 9.);
-  float shine = smoothstep(-.5,.31,home.x);
-  vec3 blue = mix(vec3(.58,.66,1.), vec3(.52,.76,1.), shine);
+
+  float pulse = .66 + .34 * sin(phase + uTime * (.9 + aSeed.x * 1.6));
+  float blaze = pow(aSeed.y, 12.);
+  float shine = smoothstep(-.62,.4,pos.x);
+  vec3 blue = mix(vec3(.59,.64,1.), vec3(.51,.75,1.), shine);
   vec3 color = mix(blue, vec3(.984,.986,1.), aSeed.w * .89 + .1);
-  float brightness = (.68 + .41 * aSeed.y) * (.77 + .36 * pulse);
-  brightness *= mix(1.,.57,smoothstep(.59,1.,depth)*free);
-  brightness += .53 * blaze * pulse + .17 * arc;
-  brightness += uHover * local * .48;
-  brightness *= 1.-smoothstep(.174,.231,pos.y);
-  float size = mix(2.18 + 1.23 * aSeed.x + 1.70 * blaze, 3.25 + .53 * aSeed.x, gathered);
-  size *= 1. + free * (.28 * pulse - .14);
+  float brightness = (.46 + .54 * aSeed.y) * (.51 + .5 * pulse);
+  brightness *= mix(1.,.62,depth*free);
+  brightness += .62 * blaze * pulse + .28 * arc + .39 * gathered;
+  brightness += uHover * local * .36;
+  brightness *= (1.-smoothstep(.16,.225,pos.y)) * smoothstep(-.43,-.27,pos.y);
+  float size = mix(1.81 + 1.14 * aSeed.x + 2.1 * blaze, 3.25 + .53 * aSeed.x, gathered);
+  size *= 1. + free * (.32 * pulse - .18);
   vColor = vec4(color, brightness);
   gl_PointSize = max(2., uPitch * size);
   gl_Position = vec4(pos * uScale, 0., 1.);
@@ -161,21 +170,32 @@ function cpu(canvas) {
       const cx = canvas.width * .5, cy = canvas.height * .5
       context.fillStyle = '#cee2ff'
       for (let i = 0; i < dots.length; i += 8) {
-        const u = dots[i], v = dots[i + 1], radius = dots[i + 2]
-        const phase = dots[i + 3], depth = dots[i + 6]
-        const time = t * (.29 + dots[i + 4] * .48)
-        const angle = time * (dots[i + 7] > .5 ? 1 : -1) + phase
-        const g = smooth((gather - dots[i + 5] * .16) / .82)
-        const orbitX = radius * (Math.cos(angle) * 1.28 + Math.sin(time * 1.47 + phase * 2.36) * .45)
-        const orbitY = radius * (Math.sin(angle) * .78 + Math.cos(time * 1.28 + phase * 4.7) * .45)
-        const a = (x - u), b = (y - v)
+        const u = dots[i], v = dots[i + 1], east = dots[i + 2]
+        const speed = dots[i + 4], seed = dots[i + 5], depth = dots[i + 6]
+        const phase = dots[i + 7] * TAU
+        const time = t * (.26 + speed * .37)
+        const angle = time * (seed > .5 ? 1 : -1) + phase
+        const g = smooth((gather - seed * .16 - .052 * Math.abs(east)) / .78)
+        const arc = 4 * g * (1 - g)
+        const spread = .12 + .98 * smooth((depth - .08) / .76)
+        const lane = speed >= .62 ? 1 : 0
+        const wave = Math.sin(6.9*east - t*.48 + 1.4 + lane*1.8) * .043
+          + Math.sin(11*east + t*.29 + lane*2.7) * .018
+        const startX = east * cx / width + Math.cos(angle) * .052 * (.22 + spread)
+        const startY = dots[i + 3] * spread + wave * (1 - .62*depth) - .016
+          + Math.sin(angle) * .034 * (.22 + spread)
+        const sx = startX + (u - startX) * g, sy = startY + (v - startY) * g
+        const a = x - sx, b = y - sy
         const near = 1 / (1 + (a*a + b*b) * 62)
-        const pull = (g * (1 - g) * 2 - hover * (1 - g) * .35) * near
-        const px = u + (1 - g) * (orbitX - orbitY * g * 1.9 + .005 * Math.sin(time + u * 12)) + a * pull + x * g * (1 - g) * .092
-        const py = v + (1 - g) * (orbitY + orbitX * g * 1.9 + .005 * Math.cos(time + u * 15)) + b * pull + y * g * (1 - g) * .092
-        const pulse = .78 + .22 * Math.sin(phase + t * (1.25 + dots[i + 7]))
-        const size = pitch * (.533 + dots[i + 4] * .504 + g * .25) * (1 + .36 * (pulse - .75))
-        context.globalAlpha = clamp((.675 + .54 * dots[i + 5]) * pulse * (1 - (1 - g) * depth * .42) * (1 - smooth((py - .174) / .057)))
+        const pull = (arc * .53 - hover * (1 - g) * .48) * near
+        const curl = arc * (.24 + .14 * Math.sin(phase))
+        const px = sx - (startY - v) * curl + a * pull + x * arc * .023
+        const py = sy + (startX - u) * curl + b * pull + y * arc * .023
+        const pulse = .66 + .34 * Math.sin(phase + t * (.9 + speed * 1.6))
+        const size = pitch * (.41 + speed * .52 + seed ** 12 * .38 + g * .25) * (1 + .32 * (pulse - .6))
+        const light = (.42 + .56 * seed) * (.52 + .48 * pulse) * (1 - (1 - g) * depth * .42)
+        context.globalAlpha = clamp((light + .35 * g + .32 * arc + .33 * hover * near) *
+          (1 - smooth((py - .16) / .065)) * smooth((py + .43) / .16))
         context.fillRect(cx + px * width - size * .5, cy + py * width - size * .5, size, size)
       }
     }
@@ -195,7 +215,7 @@ export async function setupParticles() {
     canvas = document.createElement('canvas')
     renderer = cpu(canvas)
   }
-  if (!renderer) return
+  if (!renderer) throw new Error('Canvas unavailable')
   canvas.className = 'particle-field'
   stage.append(canvas)
   const trigger = document.createElement('button')
@@ -211,7 +231,7 @@ export async function setupParticles() {
 
   let field, word, columns = 0, points
   let onscreen = true, lost = false, frame = 0, last = 0, seconds = 1
-  let pointer = null, keyHeld = false, holdTo = 0, gather = 0, hovering = false
+  let pointer = null, dragging = false, keyHeld = false, holdTo = 0, gather = 0, hovering = false
   let wantedX = 0, wantedY = 0, px = 0, py = 0, strength = 0, travel = 0
   let startX = 0, startY = 0
   const lowMotion = () => reduced.matches
@@ -232,9 +252,10 @@ export async function setupParticles() {
       columns = count
       points = sampleLogo(img, count)
     }
-    if (!points.length) return
+    if (!points.length) { hero.classList.add('particle-fallback'); return }
     renderer.resize(points, word * dpr, word * dpr / columns)
     renderer.draw(seconds, gather, px, py, strength)
+    hero.classList.remove('particle-fallback')
     hero.classList.add('has-particles')
     schedule()
   }
@@ -244,9 +265,9 @@ export async function setupParticles() {
   function tick(now) {
     frame = 0
     if (!onscreen || document.hidden || lost) { last = 0; return }
-    const held = pointer !== null || keyHeld
+    const held = dragging || keyHeld
     const collecting = held || now < holdTo
-    const moving = held || collecting || gather > 0
+    const moving = collecting || gather > 0
     const rate = fast ? (moving ? 60 : 42) : 30
     if (last && now - last < 1000 / rate - 1.6 && !lowMotion()) { schedule(); return }
     const dt = last ? clamp((now - last) / 1000, .002, .07) : .024
@@ -276,25 +297,41 @@ export async function setupParticles() {
     travel = 0
     pointer = e.pointerId
     hero.setPointerCapture(pointer)
-    hero.classList.add('gathering')
-    schedule()
   }
   function release(cancel = false) {
     if (pointer === null && !keyHeld) return
     const held = pointer
-    keyHeld = false
+    const activated = dragging || keyHeld
+    dragging = keyHeld = false
     pointer = null
     if (held !== null && hero.hasPointerCapture(held)) hero.releasePointerCapture(held)
+    if (!activated) return
     holdTo = cancel ? 0 : performance.now() + 1620
     hero.classList.remove('gathering')
     if (!cancel) hero.classList.add('has-tried')
     schedule()
   }
+  function reset() {
+    release(true)
+    gather = holdTo = last = strength = 0
+    hovering = false
+    hero.classList.remove('is-gathered')
+    if (!lost && points?.length) renderer.draw(seconds, 0, 0, 0, 0)
+  }
   hero.addEventListener('pointerdown', start)
   hero.addEventListener('pointermove', e => {
     if (!e.isPrimary) return
     if (e.pointerId === pointer) {
-      travel = clamp(Math.hypot(e.clientX - startX, e.clientY - startY) / (word * .29))
+      const dx = e.clientX - startX, dy = e.clientY - startY
+      const distance = Math.hypot(dx, dy)
+      // Keep taps and vertical touch scrolling from briefly revealing any letters.
+      if (!dragging) {
+        if (distance < 5 || (e.pointerType === 'touch' && Math.abs(dx) <= Math.abs(dy))) return
+        dragging = true
+        hero.classList.add('gathering')
+        schedule()
+      }
+      travel = Math.max(travel, clamp(distance / (word * .29)))
     } else if (e.pointerType !== 'touch') {
       hovering = !e.target.closest('a')
     }
@@ -322,13 +359,13 @@ export async function setupParticles() {
   })
   addEventListener('blur', () => { hovering = false; release(true) })
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { release(true); last = 0 } else schedule()
+    if (document.hidden) { reset() } else schedule()
   })
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       onscreen = entry.isIntersecting
       if (onscreen) schedule()
-      else { last = 0; release(true) }
+      else reset()
     }).observe(canvas)
   }
   if ('ResizeObserver' in window) {
@@ -341,7 +378,8 @@ export async function setupParticles() {
     e.preventDefault()
     lost = true
     hero.classList.remove('has-particles')
-    release(true)
+    hero.classList.add('particle-fallback')
+    reset()
   })
   canvas.addEventListener('webglcontextrestored', () => {
     renderer = gpu(canvas)
