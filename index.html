@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030406">
+  <meta name="color-scheme" content="dark">
+  <title>motop · 工业设计软件 | CMF-FLOW 与 Design Canvas</title>
+  <meta name="description" content="motop 工业设计工具官网。用 CMF-FLOW 标注产品的颜色、材料与工艺，用 Design Canvas 整理参考图与灵感画布。查看实机演示、版本说明，下载 Windows 和 macOS 安装包。">
+  <link rel="canonical" href="https://zkbrtdmvfp54-glitch.github.io/motop/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="motop">
+  <meta property="og:title" content="motop · 为工业设计打造的桌面工具">
+  <meta property="og:description" content="从整理灵感到交付 CMF 标注，探索 CMF-FLOW 与 Design Canvas 的实机演示和最新版本。">
+  <meta property="og:image" content="https://zkbrtdmvfp54-glitch.github.io/motop/assets/share.jpg">
+  <meta property="og:url" content="https://zkbrtdmvfp54-glitch.github.io/motop/">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
+  <link rel="preload" as="image" href="assets/light.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/wordmark.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/inter-latin.woff2">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#software">跳到软件产品</a>
+  <header class="site-header" id="header">
+    <div class="shell navbar">
+      <a class="home" aria-label="motop 首页" href="#top"><img src="assets/mark.png" width="34" height="30" alt="motop"></a>
+      <nav id="nav" aria-label="主导航">
+        <details class="nav-products">
+          <summary>软件产品 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
+          <div class="product-menu">
+            <a href="#cmf-flow"><span>CMF-FLOW<small>CMF 标注与排版</small></span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a>
+            <a href="#design-canvas"><span>Design Canvas<small>灵感库与无限画布</small></span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a>
+          </div>
+        </details>
+        <a href="#demo">实机演示</a>
+        <a href="#updates">版本更新</a>
+        <a href="#help">使用帮助</a>
+      </nav>
+      <a href="#software" class="pill outline nav-download" data-download="all">下载软件 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+      <button type="button" id="burger" class="burger" aria-label="展开菜单" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="lightstage" aria-hidden="true">
+        <div class="projection"></div><div class="flare"></div><div class="glints"></div>
+      </div>
+      <div class="hero-body">
+        <h1 id="hero-title" class="logotype">
+          <img src="assets/wordmark.png" width="1792" height="547" fetchpriority="high" alt="motop">
+          <span class="metal" aria-hidden="true"></span>
+        </h1>
+        <p>为工业设计打造的桌面工具</p>
+        <div class="hero-ctas">
+          <a href="#software" class="pill solid">探索软件 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#down"></use></svg></a>
+          <a href="#demo" class="pill outline"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg> 观看演示</a>
+        </div>
+      </div>
+      <div class="shell hero-base">
+        <a class="scroll-cue" href="#software" aria-label="向下查看软件产品"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#down"></use></svg></a>
+        <a href="#updates" class="headline">
+          <span class="beacon" aria-hidden="true"></span>
+          <span id="latest">CMF-FLOW 4.0.0 已发布</span>
+          <span class="mini-pill">查看更新 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></span>
+        </a>
+      </div>
+    </section>
+    <section class="shell section products" id="software" aria-labelledby="software-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" lang="en">Software</p>
+          <h2 id="software-title">软件产品</h2>
+        </div>
+      </div>
+      <div class="product-grid">
+        <article class="product fan" id="cmf-flow" aria-labelledby="cmf-flow-title">
+          <div class="artwork">
+            <img loading="lazy" decoding="async" src="assets/fan.webp" width="1500" height="900" alt="扇形展开的金属与涂层样板">
+          </div>
+          <div class="product-body">
+            <div class="product-name">
+              <h3 id="cmf-flow-title">CMF-FLOW</h3>
+              <a href="#updates" class="version" data-version="cmf-flow" aria-label="CMF-FLOW 版本说明">v4.0.0</a>
+            </div>
+            <h4>CMF 标注与排版</h4>
+            <p>在产品图上标注颜色、材料和表面工艺，一键排好标注卡片，导出 PDF 图纸和 CSV 清单。</p>
+            <div class="product-actions">
+              <a class="pill solid" data-primary="cmf-flow" href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/download/cmf-flow-v4.0.0/CMF-Flow-Studio-4.0.0-Windows-x64.exe" download><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg><span>下载 Windows 版</span></a>
+              <a href="#demo" data-preview="cmf-flow" class="text-link">实机演示 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a>
+            </div>
+            <a class="platforms" data-download="cmf-flow" href="#downloads-cmf-flow">Windows 与 macOS 版本 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></a>
+          </div>
+        </article>
+        <article class="product layers" id="design-canvas" aria-labelledby="design-canvas-title">
+          <div class="artwork">
+            <img loading="lazy" decoding="async" src="assets/layers.webp" width="1500" height="900" alt="悬浮在网格上方的透明多层画板">
+          </div>
+          <div class="product-body">
+            <div class="product-name">
+              <h3 id="design-canvas-title">Design Canvas</h3>
+              <a href="#updates" class="version" data-version="design-canvas" aria-label="Design Canvas 版本说明">v2.0.0</a>
+            </div>
+            <h4>灵感库与无限画布</h4>
+            <p>把参考图收进本地灵感库，按颜色筛选、并排对比。在无限画布上用便签和思维导图梳理方案。</p>
+            <div class="product-actions">
+              <a class="pill solid" data-primary="design-canvas" href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/download/design-canvas-v2.0.0/Design-Canvas-Setup-2.0.0-x64.exe" download><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg><span>下载 Windows 版</span></a>
+              <a href="#demo" data-preview="design-canvas" class="text-link">实机演示 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a>
+            </div>
+            <a class="platforms" data-download="design-canvas" href="#downloads-design-canvas">Windows x64 安装说明 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></a>
+          </div>
+        </article>
+      </div>
+      <noscript>
+        <p id="downloads-cmf-flow">CMF-FLOW <a href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/download/cmf-flow-v4.0.0/CMF-Flow-Studio-4.0.0-Windows-x64.exe" download>Windows x64</a> · <a href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/download/cmf-flow-v4.0.0/CMF-Flow-Studio-4.0.0-macOS-arm64.dmg" download>macOS Apple 芯片</a> · <a href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/download/cmf-flow-v4.0.0/CMF-Flow-Studio-4.0.0-macOS-x64.dmg" download>macOS Intel 芯片</a></p>
+        <p id="downloads-design-canvas">Design Canvas <a href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/download/design-canvas-v2.0.0/Design-Canvas-Setup-2.0.0-x64.exe" download>Windows x64</a></p>
+        <p>Windows 安装包未做代码签名，Mac 安装包未经 Apple 公证。请核对来源，在软件内完成激活。</p>
+      </noscript>
+    </section>
+    <section class="shell section demos" id="demo" aria-labelledby="demo-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" lang="en">In action</p>
+          <h2 id="demo-title">实机演示</h2>
+        </div>
+        <div class="switch" id="demo-switch" role="group" aria-label="选择演示软件">
+          <button type="button" data-app="cmf-flow" aria-pressed="true">CMF-FLOW</button>
+          <button type="button" data-app="design-canvas" aria-pressed="false">Design Canvas</button>
+        </div>
+      </div>
+      <div class="theater">
+        <div id="screen" class="screen">
+          <video id="video" preload="none" poster="assets/cmf-flow.jpg" muted playsinline controls aria-label="CMF-FLOW 实机演示" src="assets/cmf-flow.mp4"></video>
+          <div class="controls" hidden>
+            <button class="center-play" aria-label="播放演示"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg></button>
+            <div class="transport">
+              <button class="toggle" aria-label="播放"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pause"></use></svg></button>
+              <time class="position">00:00</time>
+              <input type="range" min="0" max="21.88" step="0.05" value="0" aria-label="播放进度">
+              <time class="total">00:22</time>
+              <button class="fullscreen" aria-label="全屏"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#expand"></use></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shrink"></use></svg></button>
+            </div>
+          </div>
+          <p class="media-error" hidden>视频未能载入。<a class="inline-link" href="assets/cmf-flow.mp4" download>下载演示视频</a></p>
+        </div>
+        <div class="chapter-panel">
+          <h3 id="demo-name">CMF-FLOW</h3>
+          <div class="chapters" aria-label="演示章节"></div>
+          <noscript><video src="assets/design-canvas.mp4" poster="assets/design-canvas.jpg" width="360" controls playsinline muted preload="none" aria-label="Design Canvas 实机演示"></video></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section split" id="updates" aria-labelledby="updates-title">
+      <div>
+        <p class="eyebrow" lang="en">Release notes</p>
+        <h2 id="updates-title">版本更新</h2>
+      </div>
+      <div class="rows history" id="history">
+        <details class="row" data-release="cmf-flow" open>
+          <summary><span>CMF-FLOW <span class="tag">v4.0.0</span></span><time datetime="2026-12-25">2026.12.25</time><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><ul><li>内置 32 组 CMF 预设，也可把常用的颜色、材料和工艺存成自己的预设。</li><li>智能排版支持左右双列、单侧和四周环绕。拖动尺寸标注即可微调位置。</li><li>一枚激活码可用于两台电脑，Windows 和 Mac 共用名额。每台电脑激活后均可离线使用。</li></ul>
+            <a class="text-link" href="#cmf-flow" data-download="cmf-flow">下载此版本 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+          </div>
+        </details>
+        <details class="row" data-release="design-canvas">
+          <summary><span>Design Canvas <span class="tag">v2.0.0</span></span><time datetime="2026-12-25">2026.12.25</time><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><ul><li>从浏览器采集图片，在本地灵感库保存来源、标签和备注。</li><li>支持按颜色筛选素材，同时对比最多四张参考图。</li><li>把图片添加到无限画布，用便签、CMF 卡片和思维导图整理方案，支持导出 PNG。</li></ul>
+            <a class="text-link" href="#design-canvas" data-download="design-canvas">下载此版本 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="shell section split" id="help" aria-labelledby="help-title">
+      <div>
+        <p class="eyebrow" lang="en">Support</p>
+        <h2 id="help-title">使用帮助</h2>
+      </div>
+      <div class="rows faq">
+        <details class="row">
+          <summary>怎样选择适合自己电脑的安装包？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><p>Windows 电脑请选择 x64 版。Mac 用户可以打开苹果菜单中的「关于本机」，看到 Apple M 系列芯片就选 Apple 芯片版，看到 Intel 处理器就选 Intel 版。Design Canvas 目前提供 Windows x64 版。</p></div>
+        </details>
+        <details class="row">
+          <summary>CMF-FLOW 怎么激活？可以在两台电脑上使用吗？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><p>打开 CMF-FLOW，点击右上角「激活软件」，在「激活码」中粘贴收到的激活码，点击「激活本机」。第二台电脑使用同一个码。每个码最多激活两台电脑，Windows 和 Mac 共用两个名额。</p></div>
+        </details>
+        <details class="row">
+          <summary>工作电脑不能联网，如何激活 CMF-FLOW？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><p>在软件的「离线激活」中导出 <code>.cmfreq</code> 申请文件。用能联网的设备打开<a class="inline-link" href="https://cmf-flow-activate.netlify.app/offline" target="_blank" rel="noopener noreferrer">离线兑换页 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a>，上传申请文件并输入激活码。把下载的 <code>.cmflic</code> 授权文件带回原电脑，点击「导入授权文件」。每台电脑单独操作一次，激活后可以离线使用。</p></div>
+        </details>
+        <details class="row">
+          <summary>Design Canvas 的授权入口在哪里？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><p>点击软件左上角的 Design Canvas，选择显示试用或授权状态的菜单项。填入 Design Canvas 授权码，点击「激活 Design Canvas」。两款软件的授权码分别使用。</p></div>
+        </details>
+        <details class="row">
+          <summary>如何核对安装包，下载失败怎么办？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer"><p>在<a class="inline-link" data-download="all" href="#software">下载软件</a>中选择产品，展开「文件校验」即可查看 SHA-256。请将其与已下载文件的校验值比对。Windows 安装包未做代码签名，Mac 安装包未经 Apple 公证。如果校验值不符，请停止安装。<br>安装包托管在 GitHub Releases。若下载未开始，可在下载窗口复制对应的直链，在系统浏览器里重试。</p></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-body">
+      <a href="#top" class="footer-brand" aria-label="motop 首页"><img src="assets/wordmark.png" width="138" height="42" loading="lazy" alt="motop"></a>
+      <nav aria-label="页尾导航">
+        <a href="#cmf-flow">CMF-FLOW</a>
+        <a href="#design-canvas">Design Canvas</a>
+        <a href="#demo">实机演示</a>
+        <a href="#updates">版本更新</a>
+        <a href="#help">使用帮助</a>
+      </nav>
+      <a href="#top" class="back-top">返回顶部 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"></use></svg></a>
+      <small>© 2026 motop</small>
+    </div>
+  </footer>
+
+  <dialog id="download-dialog" aria-labelledby="download-title">
+    <div class="download-inner">
+      <div class="dialog-top">
+        <h2 id="download-title">下载软件</h2>
+        <button id="close-dialog" type="button" aria-label="关闭下载窗口" autofocus><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button>
+      </div>
+      <div class="switch" id="download-switch" role="group" aria-label="选择下载软件">
+        <button type="button" data-app="cmf-flow" aria-pressed="true">CMF-FLOW</button>
+        <button type="button" data-app="design-canvas" aria-pressed="false">Design Canvas</button>
+      </div>
+      <p id="download-meta"></p>
+      <div id="downloads"></div>
+      <p id="install-tip"></p>
+      <details id="hashes" class="row">
+        <summary>文件校验 <span class="tag">SHA-256</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
+        <div class="answer" id="digests"></div>
+      </details>
+    </div>
+    <div class="notice" role="status"></div>
+  </dialog>
+  <div id="page-notice" class="notice" role="status"></div>
+</body>
+</html>
