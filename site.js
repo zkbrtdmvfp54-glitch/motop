@@ -90,7 +90,10 @@ setupDownloads()
 setupDemos()
 
 // Loading this separately leaves navigation, downloads and video usable if graphics are disabled.
-import('./particles.js?v=5').then(({setupParticles}) => setupParticles()).catch(() => {
+import('./particles.js?v=7').then(({setupParticles}) => setupParticles()).catch(() => {
   $('.hero').classList.remove('has-particles')
   $('.hero').classList.add('particle-fallback')
 })
+
+// Product posters remain usable without the optional motion layer.
+import('./artwork.js').catch(() => {})

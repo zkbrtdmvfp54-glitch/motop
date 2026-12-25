@@ -202,6 +202,62 @@ function cpu(canvas) {
   }
 }
 
+// The light keeps its own clock, even while the pointer is still. Generate a
+// low-frequency density field in ray coordinates, underneath the vector face.
+function makeLightFlow() {
+  const canvas = document.createElement('canvas')
+  const cols = canvas.width = 320, rows = canvas.height = 180
+  const context = canvas.getContext('2d')
+  if (!context) return () => {}
+  $('.illumination').append(canvas)
+  const image = context.createImageData(cols, rows)
+  const pixels = image.data
+  const envelope = new Float32Array(cols * rows)
+  const angle = new Float32Array(cols * rows)
+  let previous = -1
+  for (let i = 0; i < cols; i++) {
+    const x = i / cols
+    const spread = .078 + .228 * x
+    for (let j = 0; j < rows; j++) {
+      const at = j * cols + i
+      const slope = (j / rows - .502) / spread
+      angle[at] = slope
+      envelope[at] = smooth(x / .58) * (1 - .92 * smooth((x - .73) / .28)) *
+        Math.exp(-1.35 * slope * slope) * smooth(Math.min(j, rows - 1 - j) / 24)
+    }
+  }
+  return t => {
+    if (t - previous < .03) return
+    previous = t
+    // Phase advances from the bright edge towards the letters. Neighbouring
+    // streams travel at different speeds so the light never moves as a sheet.
+    for (let i = 0; i < cols; i++) {
+      const x = i / cols
+      const swell = Math.sin(4.6*x + t*1.32)
+      const curl = Math.sin(7.8*x + t*2.18) * .12 + swell * .19
+      const fringe = Math.cos(4.8*x - t*.95)
+      const core = 1 + .09 * Math.cos(7*x + 1.42*t)
+      for (let j = 0, at = i; j < rows; j++, at += cols) {
+        if (envelope[at] < .002) continue
+        const a = angle[at] * core
+        const y = a + curl + .046 * Math.sin(7*a + t*1.16 + 6*x)
+        const light = .46 * Math.cos(y*6.2 + x*3.4 + t*1.35)
+                    + .32 * Math.cos(y*11.3 + x*5.5 + fringe - t*.92)
+                    + .16 * Math.sin(y*19.4 + x*9.2 + t*2.3)
+                    + .09 * Math.sin(y*31.2 + x*11.1 + t*2.28)
+                    + .21 * swell
+        const white = light > 0
+        const p = at * 4
+        pixels[p] = white ? 208 : 17
+        pixels[p+1] = white ? 238 : 33
+        pixels[p+2] = white ? 255 : 94
+        pixels[p+3] = (white ? 85 : -68) * light * envelope[at]
+      }
+    }
+    context.putImageData(image, 0, 0)
+  }
+}
+
 export async function setupParticles() {
   const hero = $('.hero')
   const title = $('.logotype')
@@ -218,6 +274,7 @@ export async function setupParticles() {
   if (!renderer) throw new Error('Canvas unavailable')
   canvas.className = 'particle-field'
   stage.append(canvas)
+  const flow = makeLightFlow()
   const trigger = document.createElement('button')
   trigger.className = 'particle-handle'
   trigger.type = 'button'
@@ -267,10 +324,10 @@ export async function setupParticles() {
     if (!onscreen || document.hidden || lost) { last = 0; return }
     const held = dragging || keyHeld
     const collecting = held || now < holdTo
-    const moving = collecting || gather > 0
+    const moving = gather !== (collecting ? 1 : 0)
     const rate = fast ? (moving ? 60 : 42) : 30
     if (last && now - last < 1000 / rate - 1.6 && !lowMotion()) { schedule(); return }
-    const dt = last ? clamp((now - last) / 1000, .002, .07) : .024
+    const dt = last ? clamp((now - last) / 1000, .002, .16) : .024
     last = now
     const response = 1 - Math.exp(-dt * 10.2)
     px += ((hovering || held ? wantedX : 0) - px) * response
@@ -286,7 +343,8 @@ export async function setupParticles() {
     }
     hero.classList.toggle('illuminated', gather > .22)
     hero.classList.toggle('is-gathered', gather > .884)
-    renderer.draw(seconds, gather, px, py, strength)
+    if (!lowMotion() && gather > .22) flow(seconds)
+    if (gather < 1 || lowMotion()) renderer.draw(seconds, gather, px, py, strength)
     if (!lowMotion() || (collecting && !held)) schedule()
   }
   function start(e) {
