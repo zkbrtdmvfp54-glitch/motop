@@ -1,5 +1,6 @@
 import { $, expandRow, reduced } from './ui.js'
-import { setupDownloads } from './downloads.js?v=2'
+import { setupDownloads } from './downloads.js?v=8'
+import { setupContact } from './contact.js'
 import { setupDemos } from './demos.js?v=3'
 
 function setupNavigation() {
@@ -88,9 +89,10 @@ setupNavigation()
 setupLight()
 setupDownloads()
 setupDemos()
+setupContact()
 
 // Loading this separately leaves navigation, downloads and video usable if graphics are disabled.
-import('./particles.js?v=7').then(({setupParticles}) => setupParticles()).catch(() => {
+import('./particles.js?v=8').then(({setupParticles}) => setupParticles()).catch(() => {
   $('.hero').classList.remove('has-particles')
   $('.hero').classList.add('particle-fallback')
 })

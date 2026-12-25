@@ -20,9 +20,9 @@
   <link rel="preload" as="image" href="assets/light.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/wordmark.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/inter-latin.woff2">
-  <link rel="stylesheet" href="style.css?v=7">
-  <link rel="modulepreload" href="particles.js?v=7">
-  <script type="module" src="site.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="modulepreload" href="particles.js?v=8">
+  <script type="module" src="site.js?v=8"></script>
 </head>
 <body id="top">
   <a class="skip" href="#software">跳到软件产品</a>
@@ -40,6 +40,7 @@
         <a href="#demo">实机演示</a>
         <a href="#updates">版本更新</a>
         <a href="#help">使用帮助</a>
+        <a href="#contact">联系我</a>
       </nav>
       <a href="#software" class="pill outline nav-download" data-download="all">下载软件 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
       <button type="button" id="burger" class="burger" aria-label="展开菜单" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
@@ -205,6 +206,36 @@
         </details>
       </div>
     </section>
+
+    <section class="shell section split contact" id="contact" aria-labelledby="contact-title">
+      <div>
+        <p class="eyebrow" lang="en">Contact</p>
+        <h2 id="contact-title">联系我</h2>
+        <p class="contact-note">咨询软件授权或反馈使用问题，欢迎私信「毛桃设计」。</p>
+      </div>
+      <div class="profiles">
+        <article class="profile" data-platform="xiaohongshu">
+          <a class="contact-zoom" href="assets/xiaohongshu.jpg" aria-label="放大小红书二维码" aria-haspopup="dialog">
+            <span class="code-tile"><span class="code-window"><img src="assets/xiaohongshu.jpg" loading="lazy" decoding="async" width="987" height="1347" alt="毛桃设计小红书二维码"></span></span>
+          </a>
+          <div class="profile-info">
+            <h3>小红书</h3>
+            <div class="account"><span>MaoTop0324</span></div>
+            <a class="profile-save" href="assets/xiaohongshu.jpg" download="motop-xiaohongshu.jpg">保存名片 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+          </div>
+        </article>
+        <article class="profile" data-platform="douyin">
+          <a class="contact-zoom" href="assets/douyin.jpg" aria-label="放大抖音二维码" aria-haspopup="dialog">
+            <span class="code-tile"><span class="code-window"><img src="assets/douyin.jpg" loading="lazy" decoding="async" width="1125" height="1680" alt="毛桃设计抖音二维码"></span></span>
+          </a>
+          <div class="profile-info">
+            <h3>抖音</h3>
+            <div class="account"><span>MotopDesign0324</span></div>
+            <a class="profile-save" href="assets/douyin.jpg" download="motop-douyin.jpg">保存名片 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -216,6 +247,7 @@
         <a href="#demo">实机演示</a>
         <a href="#updates">版本更新</a>
         <a href="#help">使用帮助</a>
+        <a href="#contact">联系我</a>
       </nav>
       <a href="#top" class="back-top">返回顶部 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"></use></svg></a>
       <small>© 2026 motop</small>
@@ -239,6 +271,20 @@
         <summary>文件校验 <span class="tag">SHA-256</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
         <div class="answer" id="digests"></div>
       </details>
+    </div>
+    <div class="notice" role="status"></div>
+  </dialog>
+  <dialog id="contact-dialog" aria-labelledby="contact-name">
+    <div class="contact-inner">
+      <div class="dialog-top">
+        <h2 id="contact-name">毛桃设计</h2>
+        <button type="button" aria-label="关闭联系方式" autofocus><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button>
+      </div>
+      <div class="switch" id="contact-switch" role="group" aria-label="选择联系平台">
+        <button type="button" data-app="xiaohongshu" aria-pressed="true">小红书</button>
+        <button type="button" data-app="douyin" aria-pressed="false">抖音</button>
+      </div>
+      <div class="contact-view"></div>
     </div>
     <div class="notice" role="status"></div>
   </dialog>

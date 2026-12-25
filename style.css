@@ -143,11 +143,6 @@ noscript a, .inline-link { color: #f4f7ff; border-bottom: 1px solid #8999b4; pad
 .has-particles .metal { opacity:0 }
 .particle-handle { position:absolute; inset:-14% -5%; width:110%; height:128%; border-radius:24px; cursor:grab; touch-action:pan-y pinch-zoom }
 .gathering, .gathering .particle-handle { cursor:grabbing }
-.particle-hint { position:absolute; display:flex; align-items:center; gap:8px; left:50%; bottom:calc(100% + clamp(28px,5.2vh,76px)); pointer-events:none; color:#e8eeff; text-shadow:0 1px 6px #020211; font-size:12px; font-weight:400; white-space:nowrap; letter-spacing:.08em; opacity:0; transform:translate(-50%,6px); transition:opacity .36s, transform .5s var(--ease) }
-.particle-hint svg { fill:none; stroke:currentColor; stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; width:28px; height:14px }
-.has-particles:not(.has-tried,.gathering) .particle-hint { opacity:.72; transform:translate(-50%,0); transition-delay:.44s }
-.particle-handle:focus-visible ~ .particle-hint, .has-particles:not(.has-tried,.gathering) .particle-handle:hover ~ .particle-hint { opacity:1; transform:translate(-50%,0) }
-.gathering .particle-hint { opacity:0 !important; transition-delay:0s }
 .has-particles .metal { transition:opacity .25s var(--ease) }
 .has-particles .particle-field { transition:opacity .28s var(--ease) }
 .has-particles.is-gathered .metal { opacity:1; transition-duration:.38s }
@@ -328,6 +323,65 @@ dialog .notice { position: sticky; margin: -30px auto 12px; bottom:12px; left:au
   .switch button[aria-pressed="false"]:hover { color:white }
   .center-play:hover { background:#181a21cf; transform:scale(1.075) }
   .package:hover { border-color:#ffffff52; background:#ffffff0e }
+}
+
+/* Present the original social codes without resampling the source files. */
+.contact-note { color:var(--muted); font-size:15px; line-height:1.85; max-width:19em; margin-top:23px; text-wrap:pretty }
+.profiles { display:grid; grid-template-columns:1fr 1fr }
+.profile { text-align:center; min-width:0 }
+.profile + .profile { border-left:1px solid var(--line) }
+.profile h3 { font-weight:520; font-size:20px; margin:21px 0 2px }
+.contact-zoom { width:clamp(160px,13.4vw,206px); display:block; border-radius:16px; margin-inline:auto; cursor:zoom-in; transition:transform .54s var(--ease) }
+.code-tile, .code-window { position:relative; display:block; width:100%; aspect-ratio:1; overflow:hidden; background:white }
+.code-tile { border-radius:16px }
+.code-window img { position:absolute; height:auto; max-width:none; width:114.50%; top:-5.16%; left:-7.95% }
+/* The Douyin badge extends beyond the outer ring. Preserve both outlines. */
+[data-platform="douyin"] .code-window {
+  --code-area:radial-gradient(ellipse 49.6% 49.6% at center, #000 99%, transparent 100%),
+              radial-gradient(ellipse 11.4% 11.4% at 81.6% 18.7%, #000 99%, transparent 100%);
+  -webkit-mask-image:var(--code-area);
+  mask-image:var(--code-area);
+}
+[data-platform="douyin"] .code-window img { width:161.87%; left:-30.94%; top:-36.33% }
+.account { display:flex; align-items:center; justify-content:center; gap:3px; font:400 14px/1.45 var(--mono); color:#c4c7d0 }
+.account span { user-select:all; -webkit-user-select:all }
+.account .copy { height:34px; width:32px }
+.account .icon { width:15px; height:15px }
+.profile-save { display:inline-flex; align-items:center; gap:8px; height:38px; padding-inline:14px; border-radius:24px; margin-top:16px; font-size:13px; font-weight:450; color:#f1f2f7; border:1px solid #ffffff45; transition:background .3s,border-color .3s }
+.profile-save .icon { width:15px; height:15px }
+#contact-dialog { width:min(402px,calc(100% - 30px)); text-align:center }
+.contact-inner { padding:24px 26px 26px }
+.contact-inner .dialog-top { margin-bottom:20px }
+.contact-view { margin-top:24px }
+.contact-view .code-tile { width:min(88%,280px,max(180px,43svh)); margin:auto; border-radius:19px }
+.contact-view p { font-size:14px; color:var(--muted); margin-top:18px }
+.contact-view .account { margin-top:3px; color:var(--ink); font-size:16px }
+.contact-view .pill { width:100%; margin-top:17px }
+@media (hover:hover) and (pointer:fine) {
+  .contact-zoom:hover { transform:translateY(-3px) scale(1.045) }
+  .profile-save:hover { background:#ffffff10; border-color:#ffffff99 }
+  .profile-save:hover .icon { transform:translateY(2px) }
+}
+@media (max-width:920px) {
+  .contact-note { max-width:100%; margin-top:16px }
+}
+@media (max-width:600px) {
+  .profiles { grid-template-columns:1fr; gap:23px }
+  .profile { display:flex; align-items:center; gap:clamp(18px,5vw,30px); text-align:left }
+  .profile + .profile { border:0; border-top:1px solid var(--line); padding-top:23px }
+  .profile h3 { margin-top:0; font-size:18px }
+  .profile .account { justify-content:flex-start; font-size:13px }
+  .profile-save { margin-top:8px; height:35px; font-size:12px }
+  .contact-zoom { flex-shrink:0; width:clamp(110px,34vw,148px); margin:0 }
+  .contact-zoom .code-tile { border-radius:12px }
+  .contact-inner { padding:18px }
+}
+@media (max-width:374px) {
+  .contact-zoom { width:31vw }
+  .profile { gap:15px }
+  .profile .account { font-size:12px }
+  .profile .copy { width:27px }
+  .profile-save { margin-top:3px }
 }
 
 @media (max-width:1100px) {

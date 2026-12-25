@@ -24,12 +24,12 @@ function newest(id) {
 
 function notify(message) {
   clearTimeout(noticeTimer)
-  const node = dialog.open ? $('.notice', dialog) : $('#page-notice')
+  const node = $('dialog[open] .notice') || $('#page-notice')
   node.textContent = message
   noticeTimer = setTimeout(() => { node.textContent = '' }, 3400)
 }
 
-function copyButton(value, label, onFailure) {
+export function copyButton(value, label, onFailure) {
   const button = element('button', 'copy')
   button.type = 'button'
   button.title = label

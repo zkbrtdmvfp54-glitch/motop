@@ -280,11 +280,6 @@ export async function setupParticles() {
   trigger.type = 'button'
   trigger.setAttribute('aria-label', '拖动或按空格键，凝聚 motop 标志')
   title.append(trigger)
-  const hint = document.createElement('span')
-  hint.className = 'particle-hint'
-  hint.setAttribute('aria-hidden', 'true')
-  hint.innerHTML = '<svg viewBox="0 0 32 14"><path d="m5 3-4 4 4 4m22-8 4 4-4 4M1 7h8m14 0h8"/><circle cx="16" cy="7" r="3.1"/></svg>拖动凝聚'
-  title.append(hint)
 
   let field, word, columns = 0, points
   let onscreen = true, lost = false, frame = 0, last = 0, seconds = 1
@@ -367,7 +362,6 @@ export async function setupParticles() {
     if (!activated) return
     holdTo = cancel ? 0 : performance.now() + 1620
     hero.classList.remove('gathering')
-    if (!cancel) hero.classList.add('has-tried')
     schedule()
   }
   function reset() {
