@@ -1,6 +1,6 @@
 import { $, expandRow, reduced } from './ui.js'
-import { setupDownloads } from './downloads.js'
-import { setupDemos } from './demos.js'
+import { setupDownloads } from './downloads.js?v=2'
+import { setupDemos } from './demos.js?v=3'
 
 function setupNavigation() {
   const header = $('#header')
@@ -86,3 +86,8 @@ setupNavigation()
 setupLight()
 setupDownloads()
 setupDemos()
+
+// Loading this separately leaves navigation, downloads and video usable if graphics are disabled.
+import('./particles.js').then(({setupParticles}) => setupParticles()).catch(() => {
+  $('.hero').classList.remove('has-particles')
+})

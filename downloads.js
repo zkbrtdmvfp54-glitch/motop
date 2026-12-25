@@ -107,7 +107,7 @@ function renderDownload(release) {
   }
   displayed = release
   $('.notice', dialog).textContent = ''
-  $('#download-meta').textContent = release.title + '  v' + release.version + '  ·  选择安装包'
+  $('#download-meta').textContent = release.title + ' v' + release.version + '  ·  选择安装包'
   $('#downloads').replaceChildren(...order.map(os => clientRow(release, os)))
   $('#digests').replaceChildren(...order.map(os => digestRow(release, os)))
   hashes.getAnimations?.().forEach(anim => anim.cancel())

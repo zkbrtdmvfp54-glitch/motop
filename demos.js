@@ -40,6 +40,8 @@ export function setupDemos() {
   let scrubbing = false
   let seen = false
   let seekTarget = null
+  let seekableFile = null
+  let loadingFile = null
   const switchTo = setupSwitch($('#demo-switch'), app => change(app))
 
   const length = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : clips[id].duration
@@ -104,14 +106,44 @@ export function setupDemos() {
     })
   }
 
+  // Some static preview servers ignore byte ranges. Let the browser seek within a
+  // local copy of the small clip only if native seeking actually failed.
+  async function recoverSeek(target) {
+    seekTarget = target
+    if (loadingFile) return
+    const task = new AbortController()
+    loadingFile = task
+    try {
+      const response = await fetch(video.currentSrc, { signal: task.signal })
+      if (!response.ok) throw new Error('Clip unavailable')
+      const data = await response.blob()
+      if (task.signal.aborted) return
+      const playing = !video.paused
+      seekableFile = URL.createObjectURL(data)
+      video.preload = 'auto'
+      video.src = seekableFile
+      video.load()
+      if (playing) play()
+    } catch {
+      if (!task.signal.aborted) seekTarget = null
+    } finally {
+      if (loadingFile === task) loadingFile = null
+    }
+  }
+
   function seek(seconds) {
     const target = Math.max(0, Math.min(length(), seconds))
     if (video.readyState < 1) {
       seekTarget = target
-      if (!video.networkState || video.networkState === HTMLMediaElement.NETWORK_IDLE) video.load()
+      if (video.preload === 'none') video.preload = 'metadata'
+      if (!video.networkState) video.load()
     } else {
       video.currentTime = target
       seekTarget = null
+      if (target > .05 && video.currentTime === 0 && !seekableFile && video.currentSrc &&
+          video.seekable.length && video.seekable.end(0) === 0) {
+        recoverSeek(target)
+      }
     }
     sync()
     wake()
@@ -141,6 +173,11 @@ export function setupDemos() {
     if (next === id || !clips[next]) return
     const playing = !video.paused
     video.pause()
+    loadingFile?.abort()
+    loadingFile = null
+    if (seekableFile) URL.revokeObjectURL(seekableFile)
+    seekableFile = null
+    video.preload = 'none'
     id = next
     seekTarget = null
     scrubbing = false

@@ -114,6 +114,33 @@ noscript a, .inline-link { color: #f4f7ff; border-bottom: 1px solid #8999b4; pad
 .headline .mini-pill { margin-left: 14px }
 .beacon { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #b7d6ff; box-shadow: 0 0 10px #669effce }
 
+/* The wordmark doubles as an interactive control. The original stays in the accessibility tree. */
+.particle-field { position:absolute; display:block; pointer-events:none; width:100%; height:max(338px,calc(var(--word) * .91)); inset:var(--center) 0 auto; transform:translateY(-50%); mix-blend-mode:screen }
+.hero.has-particles { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
+.logotype img { -webkit-user-drag:none }
+.has-particles .logotype { animation:none }
+.has-particles .logotype img, .has-particles .metal { opacity:0; pointer-events:none; filter:none }
+.has-particles .metal::after { display:none }
+.particle-handle { position:absolute; inset:-14% -5%; width:110%; height:128%; border-radius:24px; cursor:grab; touch-action:pan-y pinch-zoom }
+.gathering, .gathering .particle-handle { cursor:grabbing }
+.particle-hint { position:absolute; display:flex; align-items:center; gap:8px; left:50%; bottom:calc(100% + clamp(29px,4vh,55px)); pointer-events:none; color:#d6def5; font-size:12px; font-weight:400; white-space:nowrap; letter-spacing:.08em; opacity:0; transform:translate(-50%,6px); transition:opacity .36s, transform .5s var(--ease) }
+.particle-hint svg { fill:none; stroke:currentColor; stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; width:28px; height:14px }
+.particle-handle:focus-visible ~ .particle-hint, .has-particles:not(.has-tried,.gathering) .particle-handle:hover ~ .particle-hint { opacity:.74; transform:translate(-50%,0); transition-delay:.44s }
+.gathering .particle-hint { opacity:0 !important; transition-delay:0s }
+@media (pointer:coarse) {
+  .has-particles:not(.has-tried,.gathering) .particle-hint { opacity:.7; transform:translate(-50%,0) }
+}
+.has-particles .metal { transition:opacity .32s var(--ease) }
+.has-particles .particle-field { transition:opacity .35s var(--ease) }
+.has-particles.is-gathered .metal { opacity:.945; transition-duration:.49s }
+.has-particles.is-gathered .particle-field { opacity:.53 }
+.has-particles.is-gathered .logotype img { opacity:.15; filter:drop-shadow(0 0 18px #6c83ef8c) }
+.hero.has-particles .particle-handle { transform:none }
+@media (max-width:600px) {
+  .hero.has-particles .projection { inset-inline:-21% -17%; height:min(64%,112vw) }
+  .hero.has-particles .glints::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse 42% 15% at 74% var(--center), #06113a60,transparent) }
+}
+
 /* Software */
 .section { padding-block: var(--section); border-top: 1px solid var(--line) }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(40px,4.2vw,72px) }
