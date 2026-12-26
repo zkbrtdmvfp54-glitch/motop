@@ -1,5 +1,6 @@
 // This preview uses a static sample, a vector part map and its matching silhouette.
 import { partColors } from './swatches.js?v=1'
+import { createMaterialRenderer } from './materials.js?v=2'
 
 const cover=41
 export const groups = [
@@ -108,20 +109,7 @@ export async function createModel(photo, map, canvas, outline) {
     return changed
   }
 
-  // A small twill pattern is for the labelled material simulation only.
-  function carbon(data,p,light) {
-    const x=p%w, y=Math.floor(p/w), k=p*4
-    const a=(x+y*.68)/8,b=(y-x*.68)/8
-    const warp=((Math.floor(a)-Math.floor(b)+400)%4)<2
-    const strand=warp?a:b
-    const curve=Math.sin((strand-Math.floor(strand))*Math.PI)
-    const reflect=(warp?40:17)*curve + 5*Math.cos(strand*32)
-    const value=9+reflect+light*.27+Math.max(0,light-120)*.65
-    data[k]=value*.92
-    data[k+1]=value*.98
-    data[k+2]=value*1.06
-  }
-
+  let surfaces
   let tableKey='', table=new Uint8ClampedArray(256*3)
   // Match the editor's luminosity blend. Precalculate all 256 brightness levels
   // so dragging the hue control only needs three table lookups per selected pixel.
@@ -144,16 +132,23 @@ export async function createModel(photo, map, canvas, outline) {
     return table
   }
 
-  function render({kind='tint',scope='local',hex='#CE523D',keep=true,editing=false}) {
+  function render({kind='tint',scope='local',hex='#CE523D',keep=true,editing=false,material}) {
     if(kind==='map')return // Display the SVG directly at the device's pixel density.
     const out=result.data, lookup=shades(hex,keep)
+    const replacing=kind==='material'
+    if(replacing && !surfaces)surfaces=createMaterialRenderer(w,original,region,all,cover)
+    const surface=replacing?surfaces(material):null
+    const strength=(material?.strength??100)/100
     out.set(original)
     function shade(p) {
       const k=p*4
-      const light=Math.round(.3*original[k]+.59*original[k+1]+.11*original[k+2])
-      if(kind==='carbon') {carbon(out,p,light);return}
-      const idx=light*3
-      out[k]=lookup[idx];out[k+1]=lookup[idx+1];out[k+2]=lookup[idx+2]
+      if(surface){
+        for(let j=k;j<k+3;j++)out[j]=original[j]+(surface[j]-original[j])*strength
+      }else{
+        const light=Math.round(.3*original[k]+.59*original[k+1]+.11*original[k+2])
+        const idx=light*3
+        out[k]=lookup[idx];out[k+1]=lookup[idx+1];out[k+2]=lookup[idx+2]
+      }
       if(editing && (!selected[p-w]||!selected[p+w]||!selected[p-1]||!selected[p+1])){
         out[k]=156;out[k+1]=222;out[k+2]=255
       }

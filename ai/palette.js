@@ -1,5 +1,5 @@
 import { swatches } from './swatches.js?v=1'
-import { channels } from './model.js?v=1'
+import { channels } from './model.js?v=2'
 
 const common = [
   ['#CE523D','朱红'],['#E39A39','琥珀橙'],['#EADBBF','沙米色'],['#327D69','松石绿'],

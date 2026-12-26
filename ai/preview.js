@@ -1,5 +1,6 @@
-import { createModel } from './model.js?v=1'
-import { preparePalette } from './palette.js?v=1'
+import { createModel } from './model.js?v=2'
+import { preparePalette } from './palette.js?v=2'
+import { materialPicker, prepareMaterials } from './surface-panel.js?v=2'
 
 const $=q=>document.querySelector(q)
 const studio=$('.studio'), stage=$('#stage'), canvas=$('#picture'),frame=$('.frame')
@@ -10,14 +11,18 @@ const scenes=[
   {title:'CLOWN 分色',kind:'map',split:46},
   {title:'朱红 · 透明顶盖',kind:'tint',scope:'shell',hex:'#CE523D',split:34},
   {title:'钴蓝 · 整机',kind:'tint',scope:'whole',hex:'#405F97',split:38},
-  {title:'碳纤维 · 透明顶盖',kind:'carbon',scope:'shell',split:33},
+  {title:'顶盖换材质',kind:'material',scope:'shell',split:26},
 ]
 
-function setupTour(isTour,redraw){
+function setupTour(isTour,redraw,finishes){
   const buttons=[...document.querySelectorAll('[data-step]')]
-  const slider=$('#reveal'),play=$('#play-tour')
-  const duration=4600
-  let step=0,started=0,animation=0,finished=false
+  const slider=$('#reveal'),play=$('#play-tour'),action=$('#try-scene')
+  const last=scenes.length-1
+  let step=0,started=0,animation=0,finished=false,playlist=[]
+  const samples=materialPicker(true,material=>{
+    stop()
+    displayMaterial(material)
+  })
   function split(value){
     studio.style.setProperty('--slice',(432.5+(value-50)*5.5)/8.64+'%')
     studio.style.setProperty('--position',(value-50)/100)
@@ -32,33 +37,63 @@ function setupTour(isTour,redraw){
     play.querySelector('span').textContent=end?'重新播放':'播放演示'
     studio.style.removeProperty('--progress')
   }
-  function select(index){
+  function displayMaterial(material){
+    $('#right-label').textContent=material.name
+    $('#live').textContent='顶盖换材质 · '+material.name
+    action.href=material.fabric?'#fabric':'#material'
+    action.querySelector('span').textContent='试用这款材质'
+    const hash=material.fabric?'#fabric-demo':'#material-demo'
+    if(location.hash!==hash)history.replaceState(history.state,'',hash)
+    redraw()
+  }
+  function select(index,materialId){
     step=index
     buttons.forEach((b,i)=>pressed(b,i===step))
-    $('#right-label').textContent=scenes[step].title
-    $('#counter').textContent='0'+(step+1)+' / 04'
-    $('#live').textContent=buttons[step].textContent
+    $('#counter').textContent='0'+(step+1)+' / 0'+scenes.length
+    $('#demo-finishes').hidden=step!==last
     split(scenes[step].split)
-    redraw()
+    if(step===last){
+      displayMaterial(samples.select(materialId||samples.current.id))
+    }else{
+      if(location.hash.endsWith('-demo'))history.replaceState(history.state,'','#demo')
+      $('#right-label').textContent=scenes[step].title
+      $('#live').textContent=buttons[step].textContent
+      action.href='#color'
+      action.querySelector('span').textContent='自己试试换色'
+      redraw()
+    }
+  }
+  action.addEventListener('click',event=>{
+    if(step===last&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey)finishes.apply(samples.current.id)
+  })
+  function nextFinishes(){
+    const first=samples.current.id
+    playlist=(samples.current.fabric?['linen','denim','knit','mesh']:['aluminum','carbon','walnut','linen']).filter(id=>id!==first)
   }
   function tick(time){
     if(!isTour()||document.hidden){stop();return}
-    const u=Math.max(0,Math.min(1,(time-started)/duration))
+    const u=Math.max(0,Math.min(1,(time-started)/(step===last?3200:4600)))
     if(!reduced.matches) {
       studio.style.setProperty('--progress',String(u))
       const t=Math.min(1,u/.70)
-      split(81-63*t*t*(3-2*t))
+      split((step===last?49:81)-(step===last?40:63)*t*t*(3-2*t))
     }
     if(u>=1){
-      if(step===scenes.length-1){stop(true);return}
       started=time
-      select(step+1)
+      if(step===last){
+        if(!playlist.length){stop(true);return}
+        select(last,playlist.shift())
+      }else{
+        select(step+1)
+        if(step===last)nextFinishes()
+      }
     }
     animation=requestAnimationFrame(tick)
   }
   play.addEventListener('click',()=>{
     if(animation){stop();return}
     if(finished)select(0)
+    if(step===last)nextFinishes()
     play.querySelector('use').setAttribute('href','#pause')
     play.querySelector('span').textContent='暂停演示'
     started=performance.now()
@@ -72,15 +107,100 @@ function setupTour(isTour,redraw){
   slider.addEventListener('pointerdown',()=>stop())
   document.addEventListener('visibilitychange',()=>{if(document.hidden && animation)stop()})
   window.addEventListener('pagehide',()=>stop())
-  return {get scene(){return scenes[step]},start(){select(step)},stop}
+  return {
+    get scene(){return step===last?{...scenes[step],material:{id:samples.current.id}}:scenes[step]},
+    start(type){
+      stop()
+      if(type){
+        const current=finishes.current
+        const id=(!!current.fabric===(type==='fabric'))?current.id:samples.open(type).id
+        select(last,id)
+      }else select(0)
+    },
+    stop,
+  }
+}
+
+// Inspect the same rendered surface, including any brush changes. The loupe
+// samples a fixed 108px area so the crop does not drift at small viewport sizes.
+function detailLens(model,position,getScope){
+  const button=$('#inspect'),lens=$('#detail-lens'),source=$('#lens-source')
+  const ctx=lens.getContext('2d')
+  let point={x:432,y:536},active=false,pending=0
+  function draw(){
+    pending=0
+    if(!active)return
+    const crop=[point.x-54,point.y-54,108,108,0,0,lens.width,lens.height]
+    ctx.clearRect(0,0,lens.width,lens.height)
+    ctx.drawImage(canvas,...crop)
+    ctx.globalCompositeOperation='destination-in'
+    ctx.drawImage($('#outline'),...crop)
+    ctx.globalCompositeOperation='source-over'
+    const x=point.x/canvas.width
+    source.style.left=x*100+'%'
+    source.style.top=point.y/canvas.height*100+'%'
+    if(x<.47)lens.dataset.right='true'
+    if(x>.53)lens.dataset.right='false'
+  }
+  function toggle(flag){
+    active=flag
+    source.hidden=lens.hidden=!flag
+    pressed(button,flag)
+    stage.dataset.inspect=String(flag)
+    button.querySelector('span').textContent=flag?'退出放大':'看细节'
+    button.setAttribute('aria-label',flag?'退出放大':'放大纹理细节')
+    if(flag){
+      const p=Math.floor(point.y)*canvas.width+Math.floor(point.x)
+      if(getScope()==='local'&&!model.selected[p]){
+        const selected=model.sets.find(group=>model.count(group.pixels))
+        if(selected){
+          const indices=selected.pixels
+          for(let i=0;i<indices.length;i++){
+            const index=indices[(i+(indices.length>>1))%indices.length]
+            if(model.selected[index]){
+              point={x:index%canvas.width,y:Math.floor(index/canvas.width)}
+              break
+            }
+          }
+        }
+      }
+      draw()
+    }
+  }
+  function move(event){
+    if(!active||!event.isPrimary)return
+    const p=position(event)
+    if(!model.hit(p))return
+    point=p
+    if(!pending)pending=requestAnimationFrame(draw)
+  }
+  canvas.addEventListener('pointerdown',event=>{
+    if(active&&event.isPrimary){canvas.setPointerCapture(event.pointerId);move(event)}
+  })
+  canvas.addEventListener('pointermove',move)
+  button.addEventListener('click',()=>toggle(!active))
+  window.addEventListener('keydown',event=>{
+    if(active&&event.key==='Escape')toggle(false)
+  })
+  return {
+    get active(){return active},
+    sync(enabled){
+      if(!enabled&&active)toggle(false)
+      button.hidden=!enabled
+      if(active)draw()
+    },
+    cancel(){if(active)toggle(false)},
+  }
 }
 
 function start(model){
   let mode='demo',scope='local',compare=false,showMask=false
   let raf=0,edit=null,stroke=null,brush=1,hintTimer
   const ring=$('#brush-ring'),size=$('#size'),undo=$('#undo'),partHint=$('#part-hint')
-  const tour=setupTour(()=>mode==='demo',redraw)
-  const palette=preparePalette(()=>{preview();redraw()})
+  const palette=preparePalette(()=>preview())
+  const finishes=prepareMaterials(palette,()=>preview())
+  const tour=setupTour(()=>mode==='demo',redraw,finishes)
+  const loupe=detailLens(model,position,()=>scope)
   const buttons=model.sets.map(group=>{
     const btn=document.createElement('button')
     btn.type='button'
@@ -88,6 +208,7 @@ function start(model){
     btn.append(document.createElement('i'),group.name)
     btn.addEventListener('click',()=>{
       preview()
+      loupe.cancel()
       model.toggle(group.pixels)
       update()
     })
@@ -98,9 +219,14 @@ function start(model){
     if(raf)return
     raf=requestAnimationFrame(()=>{
       raf=0
-      const view=mode==='demo'?tour.scene:{kind:showMask?'map':'tint',scope,hex:palette.value,keep:palette.keep,editing:!!edit}
+      const view=mode==='demo'?tour.scene:{
+        kind:showMask?'map':mode==='material'?'material':'tint',
+        scope,hex:palette.value,keep:palette.keep,editing:!!edit,
+        material:mode==='material'?finishes.settings:null,
+      }
       stage.dataset.mask=String(view.kind==='map')
       model.render(view)
+      loupe.sync(mode==='material'&&!edit&&!showMask&&!compare)
     })
   }
   function hint(message){
@@ -160,13 +286,14 @@ function start(model){
   }
   $('#local').addEventListener('click',()=>setScope('local'))
   $('#whole').addEventListener('click',()=>setScope('whole'))
+  const backToTrial=()=>mode==='material'?'已返回换材质':'已返回试色'
   $('#compare').addEventListener('click',()=>{
     preview(!compare)
-    hint(compare?'正在查看原图':'已返回试色')
+    hint(compare?'正在查看原图':backToTrial())
   })
   $('#show-mask').addEventListener('click',()=>{
     preview(false,!showMask)
-    hint(showMask?(scope==='whole'?'整机分色图':'点击色块即可选取零件'):'已返回试色')
+    hint(showMask?(scope==='whole'?'整机分色图':'点击色块即可选取零件'):backToTrial())
   })
   function tool(value){
     brush=value
@@ -204,12 +331,16 @@ function start(model){
   $('#accept').addEventListener('click',()=>exitEdit(true))
   $('#reset').addEventListener('click',()=>{
     finishStroke()
+    loupe.cancel()
     edit=null;scope='local'
     model.reset()
-    palette.reset()
+    const material=mode==='material'
+    if(material)finishes.reset()
+    else palette.reset()
+    preview()
     size.value=46
     $('output[for=size]').value=size.value
-    update();hint('已重置试色')
+    update();hint(material?'已重置材质':'已重置试色')
   })
   size.addEventListener('input',()=>{
     $('output[for=size]').value=size.value
@@ -222,7 +353,7 @@ function start(model){
     }
   })
   window.addEventListener('keydown',event=>{
-    if(!edit||mode!=='color'||event.target.matches('input:not([type=range]),select'))return
+    if(!edit||mode==='demo'||event.target.matches('input:not([type=range]),select'))return
     if(event.key==='Escape')exitEdit(false)
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){
       event.preventDefault()
@@ -272,7 +403,7 @@ function start(model){
     })
   }
   canvas.addEventListener('click',event=>{
-    if(mode!=='color'||edit)return
+    if(mode==='demo'||edit||loupe.active)return
     if(compare){preview();return}
     if(scope==='whole'){hint('切到「局部」可选取单个零件');return}
     const picked=model.hit(position(event))
@@ -291,18 +422,26 @@ function start(model){
   }
   new ResizeObserver(fit).observe(stage)
   function route(first=false){
-    const next=location.hash==='#color'?'color':'demo'
-    if(!first&&next===mode)return
+    const hash=location.hash
+    const next=hash==='#color'?'color':hash==='#material'||hash==='#fabric'?'material':'demo'
+    if(!first&&next===mode&&hash===route.hash)return
+    route.hash=hash
     if(edit)exitEdit(false)
+    loupe.cancel()
     mode=next
     studio.dataset.view=next
-    document.title=(mode==='demo'?'功能演示':'在线试色')+' · CMF-FLOW AI 版 | motop'
+    const title={demo:'功能演示',color:'在线试色',material:'在线换材质'}[mode]
+    const label=mode==='material'?'重置材质':'重置试色'
+    $('#reset').title=label
+    $('#reset').setAttribute('aria-label',label)
+    document.title=title+' · CMF-FLOW AI 版 | motop'
+    if(mode==='material')finishes.show(hash==='#fabric'?'fabric':'solid')
     for(const link of document.querySelectorAll('.modes a')){
       if(link.dataset.mode===next)link.setAttribute('aria-current','page')
       else link.removeAttribute('aria-current')
     }
     hint('');preview();fit()
-    if(mode==='demo')tour.start()
+    if(mode==='demo')tour.start(hash==='#fabric-demo'?'fabric':hash==='#material-demo'?'solid':null)
     else {tour.stop();update()}
     if(!first&&studio.getBoundingClientRect().top<0) {
       $('.modes').scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})

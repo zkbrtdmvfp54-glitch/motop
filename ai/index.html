@@ -8,13 +8,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://zkbrtdmvfp54-glitch.github.io/motop/ai/">
   <link rel="preload" href="../assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="description" content="体验 CMF-FLOW AI 版的 CLOWN 分色、局部与整体换色、换材质流程。使用 履带洗地机示例在线试色。AI 版暂未开放下载，敬请期待。">
-  <title>CMF-FLOW AI 版 · 功能演示与在线试色 | motop</title>
+  <meta name="description" content="体验 CMF-FLOW AI 版的 CLOWN 分色、局部与整体换色、换材质流程。使用 履带洗地机示例在线试色、换材质。AI 版暂未开放下载，敬请期待。">
+  <title>CMF-FLOW AI 版 · 功能演示、在线试色与换材质 | motop</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <link rel="stylesheet" href="./studio.css?v=1">
+  <link rel="stylesheet" href="./studio.css?v=2">
   <link rel="preload" href="./cleaner.png" as="image">
   <link rel="preload" href="./regions.svg" as="image">
-  <script type="module" src="./preview.js?v=1"></script>
+  <script type="module" src="./preview.js?v=2"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -22,6 +22,8 @@
     <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5q0-1.5 1.4-.7l13 7.4q1.3.8 0 1.6l-13 7.4q-1.4.8-1.4-.7Z"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7 10h6M10 7v6"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10M7.5 4.5l9 5"/></symbol>
     <symbol id="paint" viewBox="0 0 24 24"><path d="m3 3 9 9m-1-9 9 9-8 8a2 2 0 0 1-3 0l-7-7a2 2 0 0 1 0-3l6-6m-6 9h16m3 3s-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-2-4-2-4Z"/></symbol>
     <symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20M8 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4m8-14h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/></symbol>
     <symbol id="pointer" viewBox="0 0 24 24"><path d="m4 4 16 6-7 3-3 7-6-16Zm10 10 6 6"/></symbol>
@@ -49,9 +51,10 @@
       <nav class="modes" aria-label="体验方式">
         <a href="#demo" data-mode="demo" aria-current="page"><svg aria-hidden="true"><use href="#play"/></svg>功能演示</a>
         <a href="#color" data-mode="color"><svg aria-hidden="true"><use href="#paint"/></svg>在线试色</a>
+        <a href="#material" data-mode="material"><svg aria-hidden="true"><use href="#cube"/></svg>在线换材质</a>
       </nav>
     </div>
-    <noscript>请开启浏览器的 JavaScript 以使用分色对比和在线试色。</noscript>
+    <noscript>请开启浏览器的 JavaScript 以使用分色对比、试色和换材质。</noscript>
     <div class="notice" id="failure" role="alert" hidden>示例图片没有加载成功，请刷新页面重试。</div>
     <div class="studio" data-view="demo" aria-busy="true">
       <section class="viewer" aria-label="履带洗地机预览">
@@ -76,12 +79,15 @@
               <canvas width="864" height="1152" id="picture" aria-label="履带洗地机的零件预览"></canvas>
             </div>
             <div class="guide" id="brush-ring" hidden></div>
+            <div id="lens-source" hidden></div>
           </div>
           <div class="tour-only split">
             <span class="left-tag">原图</span><span class="right-tag" id="right-label">CLOWN 分色</span>
             <div class="rail"><span><svg aria-hidden="true"><use href="#move"/></svg></span></div>
             <input type="range" min="0" max="100" value="46" step="1" id="reveal" aria-label="左右拖动对比原图和效果">
           </div>
+          <canvas id="detail-lens" width="380" height="380" aria-hidden="true" hidden></canvas>
+          <button class="material-only" id="inspect" type="button" aria-pressed="false" aria-label="放大纹理细节"><svg aria-hidden="true"><use href="#zoom"/></svg><span>看细节</span></button>
           <p id="loading">载入示例…</p>
           <p id="part-hint" role="status" hidden></p>
         </div>
@@ -90,7 +96,7 @@
         </div>
         <div class="try-only selection">
           <div class="selection-head">
-            <div class="switch" role="group" aria-label="换色范围">
+            <div class="switch" role="group" aria-label="应用范围">
               <button id="local" type="button" aria-pressed="true">局部</button>
               <button id="whole" type="button" aria-pressed="false">整体</button>
             </div>
@@ -117,13 +123,20 @@
           <button type="button" aria-pressed="true" data-step="0"><span>01</span><b>CLOWN 智能分色</b><small>透明顶盖用一个色块表示，左右履带可以分别选中。</small></button>
           <button type="button" aria-pressed="false" data-step="1"><span>02</span><b>局部换色</b><small>给透明顶盖换上朱红色，保留点阵、透光和高光细节。</small></button>
           <button type="button" aria-pressed="false" data-step="2"><span>03</span><b>整体换色</b><small>将整机调整为钴蓝色，快速比较配色方案。</small></button>
-          <button type="button" aria-pressed="false" data-step="3"><span>04</span><b>换材质</b><small>把顶盖换成碳纤维纹理，观察反光和纹路的变化。</small></button>
+          <button type="button" aria-pressed="false" data-step="3"><span>04</span><b>换材质</b><small>对比金属、木纹和布纹，观察纹路与反光的变化。</small></button>
         </div>
-        <p class="explain">分色和材质使用预设效果演示。</p>
-        <a class="primary" href="#color">自己试试换色<svg aria-hidden="true"><use href="#next"/></svg></a>
+        <div class="demo-finishes" id="demo-finishes" hidden>
+          <div class="demo-types" role="group" aria-label="演示材质分类">
+            <button type="button" data-showcase="solid" aria-pressed="true">常用材质</button>
+            <button type="button" data-showcase="fabric" aria-pressed="false">布纹面料</button>
+          </div>
+          <div role="group" aria-label="选择演示材质" id="demo-grid"></div>
+        </div>
+        <p class="explain">分色与材质均使用内置示例演示。</p>
+        <a class="primary" id="try-scene" href="#color"><span>自己试试换色</span><svg aria-hidden="true"><use href="#next"/></svg></a>
       </section>
 
-      <section class="panel try-only" aria-labelledby="palette-title">
+      <section class="panel color-only" aria-labelledby="palette-title">
         <div class="palette-head"><h2 id="palette-title">目标色</h2>
           <label class="finish"><input id="finish" type="checkbox" checked>保留原材质</label>
         </div>
@@ -150,6 +163,48 @@
         </div>
         <div id="matches" role="group" aria-label="五个近似色号"></div>
         <p class="explain">屏幕试色仅供参考，实物颜色请以打样为准。</p>
+      </section>
+      <section class="panel material-only" aria-labelledby="surface-title">
+        <div class="palette-head">
+          <h2 id="surface-title">目标材质</h2>
+          <a href="#material-demo" class="watch-finish"><svg aria-hidden="true"><use href="#play"/></svg>材质演示</a>
+        </div>
+        <div id="surface-types" class="switch" role="group" aria-label="材质分类">
+          <button type="button" data-type="solid" aria-pressed="true">常用材质</button>
+          <button type="button" data-type="fabric" aria-pressed="false">布纹面料</button>
+        </div>
+        <div id="surface-grid" role="group" aria-label="选择材质"></div>
+        <div class="surface-options">
+          <label class="surface-control" for="strength">材质强度
+            <input id="strength" type="range" min="0" max="100" step="1" value="100">
+            <output for="strength">100%</output>
+          </label>
+          <label class="surface-control" for="gloss">表面光泽
+            <input id="gloss" type="range" min="0" max="100" step="1" value="68">
+            <output for="gloss">68%</output>
+          </label>
+          <div class="grain-control" id="grain-control">
+            <span id="grain-label">纹理方向</span>
+            <div class="switch" role="group" aria-labelledby="grain-label">
+              <button type="button" data-angle="0" aria-pressed="true">0°</button>
+              <button type="button" data-angle="45" aria-pressed="false">45°</button>
+              <button type="button" data-angle="90" aria-pressed="false">90°</button>
+            </div>
+          </div>
+          <div class="grain-control" id="repeat-control">
+            <span id="repeat-label">纹理尺度</span>
+            <div class="switch" role="group" aria-labelledby="repeat-label">
+              <button type="button" data-scale="0.72" aria-pressed="false">细</button>
+              <button type="button" data-scale="1" aria-pressed="true">中</button>
+              <button type="button" data-scale="1.55" aria-pressed="false">粗</button>
+            </div>
+          </div>
+          <div class="tint-row">
+            <label class="finish"><input id="tint-finish" type="checkbox">沿用试色</label>
+            <a href="#color" title="在试色页调整颜色"><i></i><span id="tint-label">#CE523D</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+          </div>
+        </div>
+        <p class="explain">材质为网页模拟效果，实际质感请以实物样板为准。</p>
       </section>
     </div>
     <p id="live" class="sr" role="status"></p>

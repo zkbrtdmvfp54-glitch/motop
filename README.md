@@ -13,6 +13,10 @@ motop 收录两款工业设计桌面工具。
 
 [功能演示](https://zkbrtdmvfp54-glitch.github.io/motop/ai/#demo) 展示 CLOWN 分色、局部换色、整体换色和换材质。[在线试色](https://zkbrtdmvfp54-glitch.github.io/motop/ai/#color) 使用内置的履带洗地机示例，默认保留原材质。透明顶盖为一个零件，点阵和卡扣作为实物细节保留。用户可用笔刷补选或擦除。
 
+[在线换材质](https://zkbrtdmvfp54-glitch.github.io/motop/ai/#material) 可试用拉丝铝合金、碳纤维、胡桃木、细砂哑光塑料、釉面陶瓷和磨砂玻璃。[布纹面料](https://zkbrtdmvfp54-glitch.github.io/motop/ai/#fabric) 包括亚麻平纹、牛仔斜纹、棉帆布、针织布、人字纹和网眼布。可从[换材质演示](https://zkbrtdmvfp54-glitch.github.io/motop/ai/#material-demo)或[布纹演示](https://zkbrtdmvfp54-glitch.github.io/motop/ai/#fabric-demo)点「试用这款材质」进入调整界面。点击「看细节」后在产品上移动指针，或在触屏上拖动以检查纹理。
+
+材质和换色共用局部选区。材质渲染根据示例中透明顶盖的外缘和中央凹面调整光影与纹理方向，顶盖内部没有额外选区。可对整机或选中的零件调整材质强度和表面光泽，对方向性纹理还可调整角度与尺度。勾选「沿用试色」即可使用试色页的颜色。
+
 全部预览在浏览器端完成，无需密钥，不调用模型。AI 版暂未开放下载。色号参考 Open Color 和 Carbon，详见[色库来源与许可](ai/notices.txt)。
 
 ## 站点维护
