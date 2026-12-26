@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#08090b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://zkbrtdmvfp54-glitch.github.io/motop/ai/">
+  <link rel="preload" href="../assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="体验 CMF-FLOW AI 版的 CLOWN 分色、局部与整体换色、换材质流程。使用 履带洗地机示例在线试色。AI 版暂未开放下载，敬请期待。">
+  <title>CMF-FLOW AI 版 · 功能演示与在线试色 | motop</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="./studio.css?v=1">
+  <link rel="preload" href="./cleaner.png" as="image">
+  <link rel="preload" href="./regions.svg" as="image">
+  <script type="module" src="./preview.js?v=1"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5q0-1.5 1.4-.7l13 7.4q1.3.8 0 1.6l-13 7.4q-1.4.8-1.4-.7Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="paint" viewBox="0 0 24 24"><path d="m3 3 9 9m-1-9 9 9-8 8a2 2 0 0 1-3 0l-7-7a2 2 0 0 1 0-3l6-6m-6 9h16m3 3s-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-2-4-2-4Z"/></symbol>
+    <symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20M8 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4m8-14h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/></symbol>
+    <symbol id="pointer" viewBox="0 0 24 24"><path d="m4 4 16 6-7 3-3 7-6-16Zm10 10 6 6"/></symbol>
+    <symbol id="move" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a8.8 8.8 0 1 1 1.8 8"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="brush" viewBox="0 0 24 24"><path d="M9.5 14.5c5-3 6.5-4.8 11.7-11.7 1.1-1.4-.1-2.4-1.5-1.4C13 6.4 10.5 8.4 7.1 13m-3 2c-2 1.8-.4 4.3-3 6 4 .6 7.5 0 8.6-3C11 14.8 6.6 12.1 4.1 15Z"/></symbol>
+    <symbol id="eraser" viewBox="0 0 24 24"><path d="M20 9 10 20H6l-4-4a1.4 1.4 0 0 1 0-2L13 3a1.4 1.4 0 0 1 2 0l5 4a1.4 1.4 0 0 1 0 2ZM6 10l8 6m-4 4h12"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M8 4 2 10l6 6M2 10h12a7 7 0 0 1 7 7v3"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="dot" viewBox="0 0 24 24"><path d="M9 2H5a3 3 0 0 0-3 3v4m20 0V5a3 3 0 0 0-3-3h-4M2 15v4a3 3 0 0 0 3 3h4m6 0h4a3 3 0 0 0 3-3v-4"/><circle cx="12" cy="12" r="4"/></symbol>
+  </svg>
+
+  <header class="shell site-bar">
+    <a href="../#cmf-ai" class="brand" aria-label="返回 motop 官网"><img width="34" height="30" src="../assets/mark.png" alt="motop"></a>
+    <a href="../#cmf-ai" class="back"><svg aria-hidden="true"><use href="#back"/></svg>返回官网</a>
+  </header>
+
+  <main class="shell">
+    <div class="mast">
+      <div>
+        <div class="title-line"><h1>CMF-FLOW <span>AI 版</span></h1><strong class="soon">敬请期待</strong></div>
+        <p>AI 版暂未开放下载。网页仅使用内置示例，不调用在线模型。</p>
+      </div>
+      <nav class="modes" aria-label="体验方式">
+        <a href="#demo" data-mode="demo" aria-current="page"><svg aria-hidden="true"><use href="#play"/></svg>功能演示</a>
+        <a href="#color" data-mode="color"><svg aria-hidden="true"><use href="#paint"/></svg>在线试色</a>
+      </nav>
+    </div>
+    <noscript>请开启浏览器的 JavaScript 以使用分色对比和在线试色。</noscript>
+    <div class="notice" id="failure" role="alert" hidden>示例图片没有加载成功，请刷新页面重试。</div>
+    <div class="studio" data-view="demo" aria-busy="true">
+      <section class="viewer" aria-label="履带洗地机预览">
+        <div class="viewer-head">
+          <div class="model"><svg aria-hidden="true"><use href="#layers"/></svg>履带洗地机</div>
+          <div class="controls tour-only">
+            <span id="counter">01 / 04</span>
+            <button type="button" id="play-tour"><svg aria-hidden="true"><use href="#play"/></svg><span>播放演示</span></button>
+          </div>
+          <div class="controls try-only">
+            <button type="button" id="show-mask" aria-pressed="false"><svg aria-hidden="true"><use href="#dot"/></svg><span>查看分色</span></button>
+            <button type="button" id="compare" aria-pressed="false"><svg aria-hidden="true"><use href="#split"/></svg><span>原图</span></button>
+            <button type="button" id="reset" title="重置试色" aria-label="重置试色"><svg aria-hidden="true"><use href="#icon-reset"/></svg></button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <div class="frame">
+            <div class="skin">
+              <img src="./cleaner.png" alt="履带洗地机原图" id="original" width="864" height="1152" draggable="false">
+              <img src="./regions.svg" alt="" id="mask" width="864" height="1152" draggable="false">
+              <img src="./outline.svg" alt="" id="outline" width="864" height="1152" hidden>
+              <canvas width="864" height="1152" id="picture" aria-label="履带洗地机的零件预览"></canvas>
+            </div>
+            <div class="guide" id="brush-ring" hidden></div>
+          </div>
+          <div class="tour-only split">
+            <span class="left-tag">原图</span><span class="right-tag" id="right-label">CLOWN 分色</span>
+            <div class="rail"><span><svg aria-hidden="true"><use href="#move"/></svg></span></div>
+            <input type="range" min="0" max="100" value="46" step="1" id="reveal" aria-label="左右拖动对比原图和效果">
+          </div>
+          <p id="loading">载入示例…</p>
+          <p id="part-hint" role="status" hidden></p>
+        </div>
+        <div class="tour-only viewer-tip">
+          <svg aria-hidden="true"><use href="#move"/></svg>拖动分隔线，对比原图与演示效果
+        </div>
+        <div class="try-only selection">
+          <div class="selection-head">
+            <div class="switch" role="group" aria-label="换色范围">
+              <button id="local" type="button" aria-pressed="true">局部</button>
+              <button id="whole" type="button" aria-pressed="false">整体</button>
+            </div>
+            <button class="edit" id="refine" type="button" aria-expanded="false" aria-controls="tools"><svg aria-hidden="true"><use href="#brush"/></svg>微调选区</button>
+            <span id="chosen" aria-live="polite">透明顶盖</span>
+          </div>
+          <div id="parts" class="parts" role="group" aria-label="选择零件，可多选"></div>
+          <div id="tools" hidden>
+            <div class="brushes" role="group" aria-label="微调工具">
+              <button id="add-paint" aria-pressed="true" type="button"><svg aria-hidden="true"><use href="#brush"/></svg>补选</button>
+              <button id="erase-paint" aria-pressed="false" type="button"><svg aria-hidden="true"><use href="#eraser"/></svg>擦除</button>
+              <button id="undo" type="button" disabled aria-label="撤销笔画" title="撤销笔画"><svg aria-hidden="true"><use href="#icon-undo"/></svg></button>
+              <label class="size">笔径 <input id="size" type="range" min="3" max="116" step="1" value="46"><output for="size">46</output></label>
+              <button id="cancel" type="button">取消</button>
+              <button id="accept" class="solid" type="button">完成</button>
+            </div>
+          </div>
+          <p class="hint" id="instruction"><svg aria-hidden="true"><use href="#pointer"/></svg><span>点击图中零件或零件名，可多选。</span></p>
+        </div>
+      </section>
+      <section class="panel tour-only" aria-labelledby="tour-title">
+        <h2 id="tour-title">AI 版功能演示</h2>
+        <div class="steps" role="group" aria-label="选择演示步骤">
+          <button type="button" aria-pressed="true" data-step="0"><span>01</span><b>CLOWN 智能分色</b><small>透明顶盖用一个色块表示，左右履带可以分别选中。</small></button>
+          <button type="button" aria-pressed="false" data-step="1"><span>02</span><b>局部换色</b><small>给透明顶盖换上朱红色，保留点阵、透光和高光细节。</small></button>
+          <button type="button" aria-pressed="false" data-step="2"><span>03</span><b>整体换色</b><small>将整机调整为钴蓝色，快速比较配色方案。</small></button>
+          <button type="button" aria-pressed="false" data-step="3"><span>04</span><b>换材质</b><small>把顶盖换成碳纤维纹理，观察反光和纹路的变化。</small></button>
+        </div>
+        <p class="explain">分色和材质使用预设效果演示。</p>
+        <a class="primary" href="#color">自己试试换色<svg aria-hidden="true"><use href="#next"/></svg></a>
+      </section>
+
+      <section class="panel try-only" aria-labelledby="palette-title">
+        <div class="palette-head"><h2 id="palette-title">目标色</h2>
+          <label class="finish"><input id="finish" type="checkbox" checked>保留原材质</label>
+        </div>
+        <div class="color-inputs">
+          <label class="native" title="用系统色盘选色"><span class="sample"></span><input type="color" value="#ce523d" id="native" aria-label="系统色盘"></label>
+          <label class="hex"><input id="hex" aria-label="HEX 色值" type="text" autocomplete="off" spellcheck="false" maxlength="7" value="#CE523D"></label>
+          <div id="rgb">
+            <label>R<input inputmode="numeric" aria-label="红色通道" maxlength="3" value="206"></label>
+            <label>G<input inputmode="numeric" aria-label="绿色通道" maxlength="3" value="82"></label>
+            <label>B<input inputmode="numeric" aria-label="蓝色通道" maxlength="3" value="61"></label>
+          </div>
+        </div>
+        <div id="sv" role="group" aria-label="拖动选择饱和度与明度">
+          <span class="knob"></span>
+          <input type="range" min="0" max="100" value="70" class="sr" aria-label="饱和度" id="saturation">
+          <input type="range" min="0" max="100" value="81" class="sr" aria-label="明度" id="brightness">
+        </div>
+        <input type="range" id="hue" min="0" max="359" value="9" aria-label="色相">
+        <div class="row common"><h3>常用色</h3><div id="quick" role="group" aria-label="八个常用色"></div></div>
+        <div class="row recommendations"><h3>推荐色号</h3>
+          <label><select aria-label="选择推荐色库" id="library">
+            <option value="all">全部色库</option><option value="0">Open Color</option><option value="1">Carbon</option>
+          </select></label>
+        </div>
+        <div id="matches" role="group" aria-label="五个近似色号"></div>
+        <p class="explain">屏幕试色仅供参考，实物颜色请以打样为准。</p>
+      </section>
+    </div>
+    <p id="live" class="sr" role="status"></p>
+  </main>
+  <footer class="shell">
+    <p>AI 版计划支持 Gemini、豆包与 GPT 图片模型，可在软件内接入个人 API 额度。</p>
+    <a href="./notices.txt" target="_blank" rel="noopener">色库来源与许可</a>
+  </footer>
+</body>
+</html>

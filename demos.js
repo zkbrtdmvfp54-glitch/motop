@@ -268,5 +268,7 @@ export function setupDemos() {
     }).observe(screen)
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause() })
-  $('#download-dialog').addEventListener('toggle', e => { if (e.newState === 'open') video.pause() })
+  for (const panel of $$('.product-download')) {
+    panel.addEventListener('toggle', e => { if (e.newState === 'open') video.pause() })
+  }
 }

@@ -1,7 +1,7 @@
 import { $, expandRow, reduced } from './ui.js'
-import { setupDownloads } from './downloads.js?v=8'
-import { setupContact } from './contact.js'
-import { setupDemos } from './demos.js?v=3'
+import { setupDownloads } from './downloads.js?v=9'
+import { setupContact } from './contact.js?v=9'
+import { setupDemos } from './demos.js?v=9'
 
 function setupNavigation() {
   const header = $('#header')
@@ -90,6 +90,20 @@ setupLight()
 setupDownloads()
 setupDemos()
 setupContact()
+
+// A plain two-image comparison. The workbench only loads when the visitor opens it.
+const comparison = $('.ai-crop input')
+if (comparison) {
+  const align = () => {
+    comparison.parentElement.style.setProperty('--split', comparison.value + '%')
+    // The visible 550px span of the cleaner sits inside an 864px wide source.
+    comparison.parentElement.style.setProperty('--panel-cut', (432.5 + (comparison.value - 50) * 5.5) / 8.64 + '%')
+    comparison.setAttribute('aria-valuetext', '分色图占 ' + comparison.value + '%')
+  }
+  comparison.addEventListener('input', align)
+  comparison.hidden = false
+  align()
+}
 
 // Loading this separately leaves navigation, downloads and video usable if graphics are disabled.
 import('./particles.js?v=8').then(({setupParticles}) => setupParticles()).catch(() => {

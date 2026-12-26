@@ -1,5 +1,5 @@
 import { $, $$, setupSwitch, slideIn, element, reduced } from './ui.js'
-import { copyButton } from './downloads.js?v=8'
+import { copyButton } from './downloads.js?v=9'
 
 export function setupContact() {
   const dialog = $('#contact-dialog')

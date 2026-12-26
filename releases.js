@@ -2,6 +2,60 @@
 export const repository = 'zkbrtdmvfp54-glitch/motop'
 const initial = {
   "cmf-flow": {
+    "version": "4.1.0",
+    "title": "CMF-FLOW",
+    "date": "2026-12-26",
+    "notes": [
+      "批量关联 CLOWN 图，按零件可见范围推荐标注页。",
+      "用待标清单检查遗漏，点击高亮区域补标，已有标签卡可跨页移动。",
+      "按零件 ID 局部更新 CSV，保留已有标注。",
+      "内置 C 卡和 U 卡，可在「帮助」中检查更新。"
+    ],
+    "assets": {
+      "win": {
+        "name": "CMF-Flow-Studio-4.1.0-Windows-x64.exe",
+        "size": 108640299,
+        "sha256": "9f5ffd8aa9d80b007a772ece5417a8c7b575d9eb04dde837c562c5fb2ab2ea48"
+      },
+      "arm": {
+        "name": "CMF-Flow-Studio-4.1.0-macOS-arm64.dmg",
+        "size": 126732428,
+        "sha256": "a956c67c47b19c74c1ea4c0536f29f2d8c90e4cc48d3b349219c07756aac5f17"
+      },
+      "intel": {
+        "name": "CMF-Flow-Studio-4.1.0-macOS-x64.dmg",
+        "size": 130431267,
+        "sha256": "ed0a801abe58b7b6eb338ad674c148e750b5aa42cd8df41440b594fdf50306c6"
+      }
+    }
+  },
+  "design-canvas": {
+    "version": "2.0.2",
+    "title": "Design Canvas",
+    "date": "2026-12-26",
+    "notes": [
+      "提供 Windows x64 和 macOS 通用安装包。Mac 版支持 macOS 13 及以上的 Apple 芯片与 Intel 机型。",
+      "可从灵感库打开浏览器采集插件目录，在 Chrome 和 Edge 中采集参考图。",
+      "支持按文件夹、采集集和标签整理待采素材，再选择要添加到画布的图片。"
+    ],
+    "assets": {
+      "universal": {
+        "name": "Design-Canvas-2.0.2-macOS-Universal.dmg",
+        "size": 374673213,
+        "sha256": "391dc7950459b38dcaa516951601021bf08adf129119d4228a172e95e78b7907"
+      },
+      "win": {
+        "name": "Design-Canvas-2.0.2-Windows-x64.exe",
+        "size": 280497405,
+        "sha256": "64cab42812eb629d0961c8634557f1bd3d73adbd6c8c82ae70cdb1a4a620657c"
+      }
+    }
+  }
+}
+
+// Earlier installers remain available from their original version entries.
+const archived = {
+  "cmf-flow": {
     "version": "4.0.0",
     "title": "CMF-FLOW",
     "date": "2026-12-25",
@@ -47,11 +101,12 @@ const initial = {
   }
 }
 
-export const bundled = Object.entries(initial).map(([id, release]) => ({ id, ...release }))
+const rows = source => Object.entries(source).map(([id, release]) => ({ id, ...release }))
+export const bundled = [...rows(initial), ...rows(archived)]
 
 const api = 'https://api.github.com/repos/' + repository + '/releases?per_page=50'
 const root = 'https://github.com/' + repository + '/releases/download/'
-const key = 'motop:releases:1'
+const key = 'motop:releases:2'
 const ttl = 10 * 60 * 1000
 
 export function directLink(release, platform) {

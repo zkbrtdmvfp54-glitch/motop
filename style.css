@@ -186,6 +186,64 @@ h2 { font-size: clamp(34px,3.22vw,58px); line-height: 1.18; font-weight: 500; le
 .platforms .icon { width: 13px; height: 13px }
 .products + .section { border-top: 0; padding-top: 0 }
 .platforms[href^="#downloads-"] .icon { margin-top: 2px }
+
+/* The unreleased AI edition lives outside the product and release lists. */
+.navbar nav > a.ai-nav { color:var(--ice); white-space:nowrap }
+.ai-feature { position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1.1fr; align-items:center; border-bottom:1px solid var(--line); overflow:hidden; background:radial-gradient(ellipse 48% 105% at 78% 38%,#1c2230b0,transparent 91%) }
+.ai-feature:target::before { content:""; position:absolute; inset:0 0 auto; height:1px; background:linear-gradient(90deg, transparent, #97bbf088, transparent) }
+.ai-copy { padding:clamp(44px,4.2vw,78px) 0 clamp(44px,4.2vw,78px) clamp(28px,4vw,86px); position:relative; z-index:1 }
+.ai-copy .eyebrow { color:var(--ice); margin-bottom:17px }
+.ai-name,.ai-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px clamp(13px,1.25vw,24px) }
+.ai-name h3 { font-size:clamp(30px,3vw,54px); line-height:1.18; font-weight:505; letter-spacing:-.052em }
+.ai-name h3 span { color:#c7dcff; white-space:nowrap; letter-spacing:-.04em }
+.ai-soon { display:inline-flex; font-size:12px; color:#cde0ff; letter-spacing:.06em; padding:4px 12px; border-radius:100px; border:1px solid #a1c3f047; background:#8daeff0d; white-space:nowrap }
+.ai-lead { max-width:27em; color:var(--muted); font-size:15px; line-height:1.9; letter-spacing:.018em; text-wrap:pretty; margin:21px 0 30px }
+.ai-actions .pill { font-size:14px; height:44px }
+.ai-actions .outline .icon { width:14px; height:14px }
+.ai-limit { font-size:13px; color:#aeb2be; margin-top:17px; line-height:1.7 }
+.ai-object { height:clamp(375px,33vw,520px); min-width:0; display:grid; place-items:center; position:relative; isolation:isolate }
+.ai-object::before { content:""; position:absolute; inset:0; background:radial-gradient(#a6bdde33 .7px,transparent .95px) 0 0/18px 18px; mask-image:radial-gradient(ellipse at center,#000 25%,transparent 72%); z-index:-1 }
+.ai-crop { position:relative; height:87%; aspect-ratio:550/700; --split:50%; cursor:ew-resize; filter:drop-shadow(0 18px 14px #0006); user-select:none }
+.ai-shape { position:absolute; left:50%; top:50%; width:157.09091%; height:164.57143%; transform:translate(-50.058%,-50.13%); -webkit-mask:url("ai/outline.svg") center / 100% 100% no-repeat; mask:url("ai/outline.svg") center / 100% 100% no-repeat; pointer-events:none }
+.ai-crop img { display:block; max-width:none; position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.ai-crop img+img { clip-path:inset(0 calc(100% - var(--panel-cut,50.058%)) 0 0) }
+.ai-divider { position:absolute; top:-6%; bottom:-6%; left:var(--split); width:1px; background:linear-gradient(transparent,#fff 20%,#fff 80%,transparent); pointer-events:none }
+.ai-divider i { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:38px; height:38px; white-space:nowrap; border:1px solid #ffffff8c; border-radius:50%; color:white; font:17px/1.2 Inter,sans-serif; background:#11151ac9; box-shadow:0 2px 13px #0003; backdrop-filter:blur(8px); transition:background .2s }
+.ai-crop input { position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:ew-resize; opacity:0; touch-action:pan-y }
+.ai-crop:has(input:focus-visible) .ai-divider i { outline:2px solid var(--ice); outline-offset:4px }
+.ai-crop:has(input[hidden]) .ai-divider i { display:none }
+@media(hover:hover) {
+  .ai-crop:hover .ai-divider i { background:#293449ec }
+  .ai-actions .solid:hover .icon { transform:translateX(3px) }
+}
+@media(min-width:761px) and (max-width:1080px) {
+  .navbar { gap:clamp(16px,2.5vw,28px) }
+  .navbar nav { gap:clamp(14px,2.1vw,22px); white-space:nowrap; font-size:13px }
+  .nav-download { padding-inline:13px }
+  .ai-copy { padding-inline-start:3.2vw }
+  .ai-feature { grid-template-columns:1fr 1fr }
+  .ai-name h3 { font-size:clamp(24px,2.7vw,30px) }
+  .ai-lead { font-size:14px }
+  .ai-actions .pill { padding:0 18px; font-size:13px; gap:8px }
+}
+@media(max-width:760px) {
+  .ai-feature { display:flex; flex-direction:column; align-items:stretch; padding:32px 0 42px; background:radial-gradient(ellipse 85% 45% at 53% 38%,#1b2130,transparent 95%) }
+  .ai-copy { display:contents }
+  .ai-copy .eyebrow { order:1; margin-bottom:13px }
+  .ai-name { order:2; gap:8px 12px }
+  .ai-name h3 { font-size:clamp(24px,7vw,34px) }
+  .ai-soon { font-size:11px; padding:3px 9px }
+  .ai-object { order:3; margin:6px 0; height:clamp(298px,89vw,396px) }
+  .ai-lead { order:4; margin:0 0 20px; font-size:14px; max-width:32em }
+  .ai-actions { order:5 }
+  .ai-actions .pill { padding-inline:20px; font-size:13px; height:42px }
+  .ai-limit { order:6; font-size:12px; margin:15px 0 0 }
+}
+@media(max-width:374px){
+  .ai-name h3 { font-size:22px }
+  .ai-name { gap:7px }
+  .ai-actions .pill { padding-inline:16px; gap:8px }
+}
 noscript p { margin-block: 12px }
 
 /* Demos */
@@ -279,8 +337,8 @@ dialog[open].closing::backdrop { animation: fade-in .19s ease reverse both }
 .dialog-top button, .copy { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#d5d6dc; transition:background .3s, color .26s }
 .dialog-top button { background:#ffffff0d }
 dialog .switch { width:100% }
-#download-meta { color: #c6c8d2; margin:25px 0 10px; font-size:14px }
-#downloads { display:grid; gap:9px }
+.download-meta { color: #c6c8d2; margin:25px 0 10px; font-size:14px }
+.downloads { display:grid; gap:9px }
 .manual-copy { width:100%; font:13px/1.8 var(--mono); color: white; background:#08090b; border:1px solid #ffffff4a; padding:6px 12px; border-radius:8px }
 .package { display:flex; align-items:center; border-radius:13px; background:#ffffff08; border:1px solid #ffffff1c; transition:border-color .28s, background .28s; padding:0 10px 0 0 }
 .package > a { display:flex; align-items:center; gap:14px; flex:1; min-width:0; padding:14px 11px 14px 16px; border-radius: 12px }
@@ -293,12 +351,12 @@ dialog .switch { width:100% }
 .copy { color:#b1b4be; flex-shrink:0 }
 .copy .icon { width:16px; height:16px }
 .copy.success { color:var(--ice) }
-#install-tip { color:#a9acb7; margin:19px 0; font-size:13px; line-height:1.9 }
-#hashes summary { font-size:14px; padding-block:15px 7px; gap:10px; line-height:1.6 }
-#hashes summary .tag { margin:0; font-size:11px }
-#hashes summary .icon { width:15px; height:15px }
-#hashes[open]:not([data-closing]) summary .icon { transform: rotate(180deg) }
-#digests { font-size:12px; padding: 0 0 10px }
+.install-tip { color:#a9acb7; margin:19px 0; font-size:13px; line-height:1.9 }
+.hashes summary { font-size:14px; padding-block:15px 7px; gap:10px; line-height:1.6 }
+.hashes summary .tag { margin:0; font-size:11px }
+.hashes summary .icon { width:15px; height:15px }
+.hashes[open]:not([data-closing]) summary .icon { transform: rotate(180deg) }
+.digests { font-size:12px; padding: 0 0 10px }
 .digest { display:flex; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid #ffffff0e }
 .digest code { display:block; font:11px/1.55 var(--mono); color:#a0a3ae; overflow-wrap:anywhere; user-select:all }
 .digest span { flex:1; overflow-wrap:anywhere; color:#e9e9eb }
@@ -495,7 +553,7 @@ dialog .notice { position: sticky; margin: -30px auto 12px; bottom:12px; left:au
   .package { padding-right: 6px }
   .package .copy { margin-left:4px }
   .package > a > .icon:first-child { width:18px }
-  #install-tip { line-height:1.82; font-size:12px }
+  .install-tip { line-height:1.82; font-size:12px }
 }
 @media (max-width:384px) {
   .hero-ctas .pill { min-width:115px; padding-inline:15px }
