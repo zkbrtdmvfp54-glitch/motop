@@ -1,6 +1,6 @@
 import { $, expandRow, reduced } from './ui.js'
-import { setupDownloads } from './downloads.js?v=9'
-import { setupContact } from './contact.js?v=9'
+import { setupDownloads } from './downloads.js?v=11'
+import { setupContact } from './contact.js?v=11'
 import { setupDemos } from './demos.js?v=9'
 
 function setupNavigation() {

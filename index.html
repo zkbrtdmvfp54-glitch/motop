@@ -20,9 +20,9 @@
   <link rel="preload" as="image" href="assets/light.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/wordmark.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/inter-latin.woff2">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <link rel="modulepreload" href="particles.js?v=8">
-  <script type="module" src="site.js?v=9"></script>
+  <script type="module" src="site.js?v=11"></script>
 </head>
 <body id="top">
   <a class="skip" href="#software">跳到软件产品</a>
@@ -244,8 +244,11 @@
           <div class="answer"><p>点击软件左上角的 Design Canvas，选择显示试用或授权状态的菜单项。填入 Design Canvas 授权码，点击「激活 Design Canvas」。两款软件的授权码分别使用。</p></div>
         </details>
         <details class="row">
-          <summary>如何核对安装包，下载失败怎么办？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
-          <div class="answer"><p>在<a class="inline-link" href="#software">软件产品</a>中点击对应软件的「下载软件」，展开「文件校验」即可查看 SHA-256。请将其与已下载文件的校验值比对。Windows 安装包未做代码签名，Mac 安装包未经 Apple 公证。如果校验值不符，请停止安装。<br>安装包托管在 GitHub Releases。若下载未开始，可在下载窗口复制对应的直链，在系统浏览器里重试。</p></div>
+          <summary>下载没开始，或 Edge 提示「通常不会下载」怎么办？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg></summary>
+          <div class="answer">
+            <p>先查看浏览器的下载列表。若没有记录，可在下载窗口复制直链，或前往对应的 GitHub 发布页下载。当前正式版为 <a class="inline-link" data-published="cmf-flow" href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/tag/cmf-flow-v4.1.0" target="_blank" rel="noopener noreferrer">CMF-FLOW 4.1.0</a> 和 <a class="inline-link" data-published="design-canvas" href="https://github.com/zkbrtdmvfp54-glitch/motop/releases/tag/design-canvas-v2.0.2" target="_blank" rel="noopener noreferrer">Design Canvas 2.0.2</a>。</p>
+            <p>「通常不会下载」是 Edge 的下载信誉提醒。请在对应软件的下载窗口查看处理说明，保存文件后展开「校验安装包」，选择文件在本机核对。若来源不明、校验不符、检测到威胁或组织策略阻止，请停止安装。</p>
+          </div>
         </details>
       </div>
     </section>
@@ -297,19 +300,38 @@
     </div>
   </footer>
 
+  <template id="download-tools">
+    <details class="row edge-help">
+      <summary>Edge 提示「通常不会下载」怎么办？ <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
+      <div class="answer">
+        <p>Edge 对不常见的文件会发出下载信誉提醒。无痕窗口也会检查，请保留安全防护。</p>
+        <p>如果只看到这条提醒，且确认文件来自本页并信任来源，可按 Ctrl + J 打开下载列表，点文件旁的「…」→「保留」。若需再次确认，点「显示更多」→「仍要保留」。保存后请先校验。</p>
+        <p>若提示病毒、文件危险或组织策略阻止，请停止操作。<a class="inline-link" href="https://learn.microsoft.com/zh-cn/troubleshoot/microsoft-edge/development/download-failures" target="_blank" rel="noopener noreferrer">微软下载帮助 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a></p>
+      </div>
+    </details>
+    <details class="row hashes">
+      <summary>校验安装包 <span class="tag">SHA-256</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
+      <div class="answer">
+        <div class="verify-file">
+          <input type="file" hidden aria-label="选择已下载的安装包">
+          <button type="button" class="mini-pill">选择安装包</button>
+          <span>仅在本机核对，文件不会上传。</span>
+        </div>
+        <p class="verify-result" role="status" aria-live="polite"></p>
+        <div class="digests"></div>
+      </div>
+    </details>
+  </template>
   <dialog id="download-cmf-flow" class="product-download" data-product="cmf-flow" aria-labelledby="download-title-cmf-flow">
     <div class="download-inner">
       <div class="dialog-top">
         <h2 id="download-title-cmf-flow">下载 CMF-FLOW</h2>
         <button class="close-download" type="button" aria-label="关闭下载窗口" autofocus><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button>
       </div>
-      <p class="download-meta"></p>
+      <div class="download-meta"><span></span><a class="text-link release-page" target="_blank" rel="noopener noreferrer">GitHub 发布页 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a></div>
       <div class="downloads"></div>
       <p class="install-tip"></p>
-      <details class="row hashes">
-        <summary>文件校验 <span class="tag">SHA-256</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
-        <div class="answer digests"></div>
-      </details>
+      <div class="download-tools"></div>
     </div>
     <div class="notice" role="status"></div>
   </dialog>
@@ -319,13 +341,10 @@
         <h2 id="download-title-design-canvas">下载 Design Canvas</h2>
         <button class="close-download" type="button" aria-label="关闭下载窗口" autofocus><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button>
       </div>
-      <p class="download-meta"></p>
+      <div class="download-meta"><span></span><a class="text-link release-page" target="_blank" rel="noopener noreferrer">GitHub 发布页 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#diagonal"></use></svg></a></div>
       <div class="downloads"></div>
       <p class="install-tip"></p>
-      <details class="row hashes">
-        <summary>文件校验 <span class="tag">SHA-256</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></summary>
-        <div class="answer digests"></div>
-      </details>
+      <div class="download-tools"></div>
     </div>
     <div class="notice" role="status"></div>
   </dialog>

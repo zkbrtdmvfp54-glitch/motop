@@ -7,7 +7,11 @@ motop 收录两款工业设计桌面工具。
 - [CMF-FLOW](https://zkbrtdmvfp54-glitch.github.io/motop/#downloads-cmf-flow) 4.1.0 正式版用于产品颜色、材料和表面工艺标注，提供 Windows x64、Apple 芯片 Mac 与 Intel Mac 安装包。
 - [Design Canvas](https://zkbrtdmvfp54-glitch.github.io/motop/#downloads-design-canvas) 2.0.2 用于管理本地参考图和灵感画布，提供 Windows x64 和 macOS 通用安装包。Mac 版适用于运行 macOS 13 或更高版本的 Apple 芯片和 Intel 机型。
 
-两款产品的下载窗口独立，CMF-FLOW 正式版不含 AI 功能。选择系统后，浏览器直接请求 GitHub Releases 中的安装包。安装包的文件大小和 SHA-256 可在下载窗口查看。授权在各自软件内完成。
+两款产品的下载窗口独立，CMF-FLOW 正式版不含 AI 功能。选择系统后，浏览器直接请求 GitHub Releases 中的安装包。若下载未开始，可从窗口右上角的「GitHub 发布页」核对版本和下载链接。授权在各自软件内完成。
+
+Windows 安装包尚未签名，Edge 可能提示「通常不会下载」。请先核实下载来源，详见下载窗口及[微软下载帮助](https://learn.microsoft.com/zh-cn/troubleshoot/microsoft-edge/development/download-failures)。若检测到威胁或组织策略阻止，请停止操作。
+
+保存文件后展开「校验安装包」，点击「选择安装包」即可在浏览器本机比对文件大小和 SHA-256，文件不会上传。校验不符请勿安装。校验通过只表示文件内容与所选版本一致，不能替代发布者签名或病毒扫描。
 
 ## CMF-FLOW AI 版预览
 

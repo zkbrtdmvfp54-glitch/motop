@@ -1,5 +1,5 @@
 import { $, $$, element, icon, reduced, expandRow } from './ui.js'
-import { bundled, compareVersion, directLink, refreshReleases } from './releases.js?v=9'
+import { bundled, compareVersion, directLink, refreshReleases, repository } from './releases.js?v=9'
 
 const systems = {
   win: 'Windows x64',
@@ -16,6 +16,10 @@ let noticeTimer
 function newest(id) {
   return releases.filter(item => item.id === id)
     .sort((a,b) => compareVersion(b.version, a.version))[0]
+}
+
+function releasePage(release) {
+  return 'https://github.com/' + repository + '/releases/tag/' + release.id + '-v' + release.version
 }
 
 function notify(message) {
@@ -92,32 +96,80 @@ function digestRow(release, platform) {
   return row
 }
 
+function setupVerification(dialog, release, order) {
+  const panel = $('.hashes', dialog)
+  const input = $('input', panel)
+  const choose = $('.verify-file button', panel)
+  const result = $('.verify-result', panel)
+  const report = (status, text) => {
+    result.dataset.status = status
+    result.textContent = text
+  }
+  $('.digests', panel).replaceChildren(...order.map(os => digestRow(release, os)))
+  if (!globalThis.crypto?.subtle || !globalThis.Blob?.prototype.arrayBuffer) {
+    $('.verify-file', panel).hidden = true
+    report('manual', '此浏览器不支持自动校验，请手动比对下方的 SHA-256。')
+    return
+  }
+  input.accept = order.some(os => os !== 'win') ? '.exe,.dmg' : '.exe'
+  choose.addEventListener('click', () => input.click())
+  input.addEventListener('change', async () => {
+    const file = input.files[0]
+    if (!file || choose.disabled) return
+    input.value = ''
+    // Browsers may add a suffix such as " (1)". Match the content, not the basename.
+    const candidates = order.filter(os => release.assets[os].size === file.size)
+    if (!candidates.length) {
+      report('error', '大小不符，请勿安装。请确认文件已下载完成，并选择本产品对应版本的安装包。')
+      return
+    }
+    choose.disabled = true
+    report('busy', '正在本机校验，请稍候…')
+    try {
+      const bytes = await file.arrayBuffer()
+      if (!panel.isConnected) return
+      const hash = await crypto.subtle.digest('SHA-256', bytes)
+      const sha256 = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('')
+      const match = candidates.find(os => release.assets[os].sha256 === sha256)
+      if (!match) {
+        report('error', 'SHA-256 不符，请勿打开文件。请核对版本并从 GitHub 发布页重新下载。')
+      } else {
+        report('match', release.title + ' ' + release.version + ' · ' + systems[match] +
+          ' 与发布文件一致。校验仅核对文件内容，不能替代数字签名或病毒扫描。')
+      }
+    } catch {
+      report('error', '未能读取或校验文件。请重新选择已下载的安装包，或手动比对下方的 SHA-256。')
+    } finally {
+      choose.disabled = false
+    }
+  })
+}
+
 function openPackageList(release, trigger) {
   const dialog = dialogs.get(release?.id)
   if (!dialog?.showModal || document.querySelector('dialog[open]')) return
   const isCMF = release.id === 'cmf-flow'
   const platforms = isMac ? ['universal','arm','intel','win'] : ['win','universal','arm','intel']
   const order = platforms.filter(os => release.assets[os])
-  const hashes = $('.hashes', dialog)
+  const tools = $('.download-tools', dialog)
   const latest = newest(release.id)
   const label = release.version === latest.version ? '正式版' : '历史版本'
-  $('.download-meta', dialog).textContent = 'v' + release.version + '  ·  ' + label + '  ·  选择安装包'
+  $('.download-meta span', dialog).textContent = 'v' + release.version + '  ·  ' + label
+  $('.release-page', dialog).href = releasePage(release)
   $('.downloads', dialog).replaceChildren(...order.map(os => clientRow(release, os)))
-  $('.digests', dialog).replaceChildren(...order.map(os => digestRow(release, os)))
-  hashes.getAnimations?.().forEach(anim => anim.cancel())
-  hashes.style.overflow = ''
-  delete hashes.dataset.closing
-  hashes.open = false
+  tools.replaceChildren($('#download-tools').content.cloneNode(true))
+  setupVerification(dialog, release, order)
   const note = isCMF
     ? '此版本不含 AI 功能。Mac 请在「关于本机」中确认芯片型号。安装后在软件内激活。'
     : (release.assets.universal ? 'Mac 通用版支持 Apple 芯片和 Intel 处理器，需要 macOS 13 或更高版本。' : '此历史版本仅提供 Windows x64 安装包。') +
       '请在软件左上角的 Design Canvas 菜单中查看授权状态。'
-  $('.install-tip', dialog).textContent = note +
-    (order.length > 1 ? 'Windows 包未签名，Mac 包未经 Apple 公证。' : 'Windows 包未签名。')
+  const signing = order.length > 1 ? 'Windows 包未签名，Mac 包未经 Apple 公证。' : 'Windows 包未签名。'
+  $('.install-tip', dialog).textContent = note + (bundled.includes(release) ? signing : '签名信息请查看本版本的 GitHub 发布页。')
   $('.notice', dialog).textContent = ''
   $('#page-notice').textContent = ''
   document.documentElement.style.setProperty('--scroll-gap', (innerWidth - document.documentElement.clientWidth) + 'px')
   dialog.addEventListener('close', () => {
+    tools.replaceChildren()
     document.documentElement.style.removeProperty('--scroll-gap')
     dialog.classList.remove('closing')
     if (location.hash === '#downloads-' + release.id)
@@ -130,6 +182,21 @@ function openPackageList(release, trigger) {
 }
 
 function wireClose(dialog) {
+  // Short screens can hide the whole answer below the dialog's scroll boundary.
+  $('.download-tools', dialog).addEventListener('toggle', ({ target }) => {
+    if (!target.open) return
+    const reveal = () => {
+      if (!target.open || !target.isConnected || !dialog.open || target.dataset.closing) return
+      const row = target.getBoundingClientRect()
+      const end = target.nextElementSibling?.querySelector('summary')?.getBoundingClientRect().bottom ?? row.bottom
+      const gap = Math.min(end - dialog.getBoundingClientRect().bottom + 12,
+        row.top - $('.dialog-top', dialog).getBoundingClientRect().bottom)
+      if (gap > 0) dialog.scrollBy({ top: gap, behavior: reduced.matches ? 'instant' : 'smooth' })
+    }
+    const animation = target.getAnimations?.()[0]
+    if (animation) animation.addEventListener('finish', reveal, { once: true })
+    else reveal()
+  }, true)
   const hide = () => {
     if (!dialog.open || dialog.classList.contains('closing')) return
     if (reduced.matches) return dialog.close()
@@ -182,6 +249,11 @@ function updateDisplay() {
     const r = newest(link.dataset.primary)
     link.setAttribute('aria-label', '下载 ' + r.title + ' ' + r.version)
   }
+  for (const link of $$('[data-published]')) {
+    const release = newest(link.dataset.published)
+    link.href = releasePage(release)
+    link.textContent = release.title + ' ' + release.version
+  }
 }
 
 export function setupDownloads() {
@@ -206,9 +278,11 @@ export function setupDownloads() {
       const release = build ? releases.find(r => r.id === id && r.version === build) : newest(id)
       e.preventDefault()
       if (release && dialogs.get(id).showModal) openPackageList(release, link)
-      else if (release) location.href = 'https://github.com/zkbrtdmvfp54-glitch/motop/releases/tag/' + release.id + '-v' + release.version
+      else if (release) location.href = releasePage(release)
     } else if (link.hasAttribute('download') && link.host === 'github.com') {
-      notify('已请求下载，请查看浏览器的下载列表。')
+      notify(link.download.endsWith('.exe') && /Edg\//.test(navigator.userAgent)
+        ? '请按 Ctrl + J 查看下载。若有提醒，见下方 Edge 说明。'
+        : '已请求下载，请查看浏览器的下载列表。')
     } else if (link.dataset.version || link.classList.contains('headline')) {
       const id = link.dataset.version || releases[0].id
       for (const row of $$('#history details')) {
