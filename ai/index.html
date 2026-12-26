@@ -8,13 +8,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://zkbrtdmvfp54-glitch.github.io/motop/ai/">
   <link rel="preload" href="../assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="description" content="体验 CMF-FLOW AI 版的 CLOWN 分色、局部与整体换色、换材质流程。使用 履带洗地机示例在线试色、换材质。AI 版暂未开放下载，敬请期待。">
+  <meta name="description" content="体验 CMF-FLOW AI 版的 CLOWN 分色、局部与整体换色、换材质流程。使用履带洗地机示例在线试色、换材质。AI 版暂未开放下载，敬请期待。">
   <title>CMF-FLOW AI 版 · 功能演示、在线试色与换材质 | motop</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <link rel="stylesheet" href="./studio.css?v=2">
+  <link rel="stylesheet" href="./studio.css?v=4">
   <link rel="preload" href="./cleaner.png" as="image">
   <link rel="preload" href="./regions.svg" as="image">
-  <script type="module" src="./preview.js?v=2"></script>
+  <script type="module" src="./preview.js?v=4"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -103,15 +103,17 @@
             <button class="edit" id="refine" type="button" aria-expanded="false" aria-controls="tools"><svg aria-hidden="true"><use href="#brush"/></svg>微调选区</button>
             <span id="chosen" aria-live="polite">透明顶盖</span>
           </div>
-          <div id="parts" class="parts" role="group" aria-label="选择零件，可多选"></div>
-          <div id="tools" hidden>
-            <div class="brushes" role="group" aria-label="微调工具">
-              <button id="add-paint" aria-pressed="true" type="button"><svg aria-hidden="true"><use href="#brush"/></svg>补选</button>
-              <button id="erase-paint" aria-pressed="false" type="button"><svg aria-hidden="true"><use href="#eraser"/></svg>擦除</button>
-              <button id="undo" type="button" disabled aria-label="撤销笔画" title="撤销笔画"><svg aria-hidden="true"><use href="#icon-undo"/></svg></button>
-              <label class="size">笔径 <input id="size" type="range" min="3" max="116" step="1" value="46"><output for="size">46</output></label>
-              <button id="cancel" type="button">取消</button>
-              <button id="accept" class="solid" type="button">完成</button>
+          <div class="selection-actions">
+            <div id="parts" class="parts" role="group" aria-label="选择零件，可多选"></div>
+            <div id="tools" inert>
+              <div class="brushes" role="group" aria-label="微调工具">
+                <button id="add-paint" aria-pressed="true" type="button"><svg aria-hidden="true"><use href="#brush"/></svg>补选</button>
+                <button id="erase-paint" aria-pressed="false" type="button"><svg aria-hidden="true"><use href="#eraser"/></svg>擦除</button>
+                <button id="undo" type="button" disabled aria-label="撤销笔画" title="撤销笔画"><svg aria-hidden="true"><use href="#icon-undo"/></svg></button>
+                <label class="size">笔径 <input id="size" type="range" min="3" max="116" step="1" value="46"><output for="size">46</output></label>
+                <button id="cancel" type="button">取消</button>
+                <button id="accept" class="solid" type="button">完成</button>
+              </div>
             </div>
           </div>
           <p class="hint" id="instruction"><svg aria-hidden="true"><use href="#pointer"/></svg><span>点击图中零件或零件名，可多选。</span></p>
@@ -185,6 +187,7 @@
           </label>
           <div class="grain-control" id="grain-control">
             <span id="grain-label">纹理方向</span>
+            <span class="fixed-grain" hidden>无方向</span>
             <div class="switch" role="group" aria-labelledby="grain-label">
               <button type="button" data-angle="0" aria-pressed="true">0°</button>
               <button type="button" data-angle="45" aria-pressed="false">45°</button>
@@ -193,6 +196,7 @@
           </div>
           <div class="grain-control" id="repeat-control">
             <span id="repeat-label">纹理尺度</span>
+            <span class="fixed-grain" hidden>由材质决定</span>
             <div class="switch" role="group" aria-labelledby="repeat-label">
               <button type="button" data-scale="0.72" aria-pressed="false">细</button>
               <button type="button" data-scale="1" aria-pressed="true">中</button>

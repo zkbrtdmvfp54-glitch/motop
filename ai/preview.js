@@ -1,6 +1,6 @@
-import { createModel } from './model.js?v=2'
-import { preparePalette } from './palette.js?v=2'
-import { materialPicker, prepareMaterials } from './surface-panel.js?v=2'
+import { createModel } from './model.js?v=4'
+import { preparePalette } from './palette.js?v=4'
+import { materialPicker, prepareMaterials } from './surface-panel.js?v=4'
 
 const $=q=>document.querySelector(q)
 const studio=$('.studio'), stage=$('#stage'), canvas=$('#picture'),frame=$('.frame')
@@ -248,8 +248,8 @@ function start(model){
     const whole=scope==='whole'
     pressed($('#local'),!whole)
     pressed($('#whole'),whole)
-    $('#parts').hidden=!!edit||whole
-    $('#tools').hidden=!edit
+    $('#parts').toggleAttribute('inert',!!edit)
+    $('#tools').toggleAttribute('inert',!edit)
     $('#refine').hidden=!!edit
     $('#refine').setAttribute('aria-expanded',String(!!edit))
     $('#show-mask').disabled=!!edit
@@ -264,8 +264,9 @@ function start(model){
     model.sets.forEach(({name,pixels},i)=>{
       const n=model.count(pixels)
       const mixed=n>0&&n<pixels.length
-      buttons[i].setAttribute('aria-pressed',mixed?'mixed':String(n>0))
-      buttons[i].title=name+(mixed?' · 部分选中，点击全选':'')
+      buttons[i].disabled=whole
+      buttons[i].setAttribute('aria-pressed',whole?'true':mixed?'mixed':String(n>0))
+      buttons[i].title=name+(whole?' · 切换到局部可单独选择':mixed?' · 部分选中，点击全选':'')
       partial=partial||mixed
       if(n)names.push(name)
       total+=n
@@ -275,8 +276,8 @@ function start(model){
     $('#chosen').textContent=status
     $('#chosen').title=whole?'整机':names.join('、')
     $('#instruction span').textContent=edit?'在图上拖动笔刷。点击「完成」保留选区。':
-      whole?'只调整产品，背景保持不变。':!total?'请在图中选择零件，或用「微调选区」手绘。':
-      '点击图中零件可单选或叠加，点击零件名可整组选取。'
+      whole?'整机包含所有零件，切到「局部」可单独选取。':!total?'点图中零件或用「微调选区」手绘。':
+      '点图中零件可多选，点零件名可整组选取。'
     redraw()
   }
   function setScope(value){

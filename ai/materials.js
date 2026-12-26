@@ -135,8 +135,8 @@ function surfaceTexture(id,angle,scale) {
 function prepareSurface(target,material,angle,scale=1) {
   const {id}=material
   const texture=surfaceTexture(id,angle,scale)
-  return (p,x,y,ambient,u,v,edge,glare,mark)=>{
-    const grain=texture(x,y)
+  return (p,x,y,ambient,u,v,edge,glare,mark,contrast=1)=>{
+    const grain=1+contrast*(texture(x,y)-1)
     const soft=bell((u+.54)/.48)+.68*bell((u-.9)/.29)
     const strip=bell((u+.58)/.105)+.6*bell((u-.83)/.055)
     let light=ambient,reflect=glare
@@ -184,10 +184,11 @@ function painter(data,field,material,gloss,tint) {
   // A soft shoulder avoids clipping the broad reflection on metal and ceramic.
   const tone=x=>x<218?x:218+(x-218)*37/(x-181)
   const shine=gloss/100
+  const diffuse=material.fabric||material.id==='polymer' ? .14:.055
   return p=>{
     const f=p*3,k=p*4
     const light=field[f]
-    const spec=field[f+1]*(.055+shine*1.18)
+    const spec=field[f+1]*blend(diffuse,1.235,shine)
     const print=field[f+2]
     const gain=light*(1-print)*(1-Math.min(.85,spec*.36))
     const add=spec*176*(1-print)+ink*print
@@ -272,14 +273,17 @@ export function createMaterialRenderer(w,original,region,all,cover) {
   function prepare(material,angle,scale) {
     const fill=prepareSurface(field,material,angle,scale)
     const glass=material.id==='frost'
-    const screen=material.fabric ? .045:material.id==='carbon' ? .19:.47
+    const textile=material.fabric
+    const matte=textile||material.id==='polymer'
+    const screen=textile ? .76:material.id==='carbon' ? .42:.53
+    const weave=({linen:.94,denim:.7,canvas:.81,knit:.85,herringbone:.51,mesh:.64})[material.id]??1
     for(let i=0;i<all.length;i++){
       const p=all[i],x=p%w,y=(p-x)/w
       const u=(x-432)/212,v=(y-550)/192
       if(region[p]!==cover) {
         const value=light[p]
-        const relief=.065+.77*(1-Math.exp(-value/48))+.26*value/255
-        fill(p,x,y,relief,u+.18*v,v,0,.12*value/255,0)
+        const form=.065+.77*(1-Math.exp(-value/48))+.26*value/255
+        fill(p,x,y,form,u+.18*v,v,0,.12*value/255,0,textile?weave*.66:1)
         continue
       }
       const d=distance[p]
@@ -295,10 +299,16 @@ export function createMaterialRenderer(w,original,region,all,cover) {
         for(let a=-8;a<=8;a+=4)for(let b=-8;b<=8;b+=4)total+=light[p+w*a+b]
         ambient=.53*ambient+.48*total/(25*152)
       }
-      // Keep the lid's small printed dot gradient and lettering on the surface.
+      // The print sits on the weave. Keep its contrast independent of gloss.
+      let contrast=weave
+      if(textile){
+        const printArea=fade(clamp((93-Math.abs(x-432))/22))*fade(clamp((119-Math.abs(y-488))/34))
+        const logo=bell((y-620)/7)*fade(clamp((76-Math.abs(x-432))/20))
+        contrast*=1-.54*printArea-.82*logo-.28*edge
+      }
       let mark=0
       if(x>371&&x<491&&y>=616&&y<=624){
-        mark=.94*clamp((light[p]-(light[p-7*w]+light[p+7*w])*.5-6)/60)
+        mark=.99*clamp((light[p]-(light[p-7*w]+light[p+7*w])*.5-6)/60)
       }else if(x>=352&&x<515&&y>=388&&y<600){
         const low=(light[p-2]+light[p+2]+light[p-2*w]+light[p+2*w])*.25
         mark=screen*clamp((light[p]-low-10)/65)
@@ -308,13 +318,22 @@ export function createMaterialRenderer(w,original,region,all,cover) {
       const recess=lidRecess(x,y)
       if(recess){
         const {nx,ny,inside,wall,lip,wrap}=recess
-        ambient*=1-.12*inside+wall*(.42*nx+.26*ny-.035)
+        if(matte){
+          // Cloth and sanded surfaces scatter light diffusely. The near wall is
+          // occluded, while the return catches light even at minimum gloss.
+          ambient*=1-.17*inside+wall*(.54*nx+.38*ny-.045)+lip*(.05-.12*ny)
+          contrast*=1-.63*wall-.32*lip
+          spec+=wall*(.15*Math.max(0,nx)+.23*ny)
+        }else ambient*=1-.12*inside+wall*(.42*nx+.26*ny-.035)
         spec+=wall*(.38*Math.max(0,nx)+.18*ny)+.12*lip
         curve+=wall*(nx<0?-.54*nx:.21*nx)-.13*ny*wall
         tx-=nx*wrap
         ty-=ny*wrap
       }
-      fill(p,tx,ty,ambient,curve,v,edge,spec,mark)
+      // On opaque finishes the hardware behind the original transparent lid
+      // must not project onto the new surface.
+      if(matte)ambient+=rim*(.16-.10*tilt)
+      fill(p,tx,ty,ambient,curve,v,edge,spec,mark,contrast)
     }
   }
   return ({id,angle,gloss,tint,scale=1})=>{

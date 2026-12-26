@@ -1,6 +1,6 @@
 // This preview uses a static sample, a vector part map and its matching silhouette.
 import { partColors } from './swatches.js?v=1'
-import { createMaterialRenderer } from './materials.js?v=2'
+import { createMaterialRenderer } from './materials.js?v=4'
 
 const cover=41
 export const groups = [

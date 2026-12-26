@@ -1,5 +1,5 @@
-import { materials, materialById, drawSample } from './materials.js?v=2'
-import { channels } from './model.js?v=2'
+import { materials, materialById, drawSample } from './materials.js?v=4'
+import { channels } from './model.js?v=4'
 
 const $=q=>document.querySelector(q)
 const pressed=(button,state)=>button.setAttribute('aria-pressed',String(state))
@@ -83,10 +83,13 @@ export function prepareMaterials(palette,onChange){
     $('output[for=gloss]').value=gloss.value+'%'
     $('#tint-label').textContent=palette.value
     const directional=angle!==undefined
-    $('#grain-control').hidden=!directional
-    $('#repeat-control').hidden=!directional
-    for(const b of angles)pressed(b,Number(b.dataset.angle)===angle)
-    for(const b of scales)pressed(b,Number(b.dataset.scale)===scale)
+    // Keep both rows in the layout. Removing them also resizes the adjacent viewer.
+    for(const row of document.querySelectorAll('.grain-control')){
+      row.querySelector('.switch').toggleAttribute('inert',!directional)
+      row.querySelector('.fixed-grain').hidden=directional
+    }
+    for(const b of angles)pressed(b,directional&&Number(b.dataset.angle)===angle)
+    for(const b of scales)pressed(b,directional&&Number(b.dataset.scale)===scale)
     $('.modes [data-mode=material]').href=picker.current.fabric?'#fabric':'#material'
     $('.watch-finish').href=picker.current.fabric?'#fabric-demo':'#material-demo'
   }
